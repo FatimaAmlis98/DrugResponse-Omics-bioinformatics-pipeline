@@ -136,7 +136,7 @@ datasets:
 
   dai2017_subtypes:
     role: cell_line_subtype_annotation
-    provider: "Dai X et al. (2017) Breast cancer cell line classification and its relevance with breast tumor subtyping. J Cancer 8(16):3131-3141. doi:10.7150/jca.18457 (PMC5665029)"
+    provider: "Dai X et al. (2017) Breast cancer cell line classification and its relevance with breast tumor subtyping. J Cancer 8(16):3131. doi:10.7150/jca.18457 (PMC5665029)"
     homepage: https://europepmc.org/article/PMC/PMC5665029
     release: "Europe PMC full-text XML; Table 1 (84 cell lines)"
     license: "CC BY-NC 4.0 (article licence). Used for non-commercial research with citation."

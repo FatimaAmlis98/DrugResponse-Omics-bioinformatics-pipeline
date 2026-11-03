@@ -228,6 +228,20 @@ R = [
  ("The Molecular Signatures Database (MSigDB) hallmark gene set collection", "Liberzon A et al.", 2015,
   "Cell Systems 1(6):417-425", "10.1016/j.cels.2015.12.004", "MSigDB", "n/a", "n/a", "Gene-set curation", "n/a",
   "50 hallmark gene sets", "n/a", "Method dependency", "method", "PubMed abstract via search"),
+ ("Growth rate inhibition metrics correct for confounders in measuring sensitivity to cancer drugs",
+  "Hafner M; Niepel M; Chung M; Sorger PK", 2016, "Nature Methods 13(6):521-527", "10.1038/nmeth.3853",
+  "Cell-line dose-response experiments", "Pan-cancer incl. breast", "Many",
+  "GR metrics (GR50, GRmax, GRAOC) from growth-rate inhibition", "Experimental + reanalysis",
+  "IC50/Emax depend on division rate, creating artefactual genotype-sensitivity correlations",
+  "Requires untreated growth data not available in GDSC2/CTRP summaries",
+  "High: explains proliferation-linked signal in our pathway results (added in Phase 5)",
+  "dataset_method", "lab/LINCS summary + PubMed metadata via search (2026-11-03)"),
+ ("Breast cancer cell line classification and its relevance with breast tumor subtyping",
+  "Dai X et al.", 2017, "Journal of Cancer 8(16):3131 (last page not verified)", "10.7150/jca.18457",
+  "84 breast cancer cell lines (literature compilation)", "Breast", "n/a",
+  "Literature-based subtype classification (LA, LB, H, TNA, TNB)", "n/a",
+  "Subtype table used for cell-line annotation in this project", "Literature compilation; luminal A/B split uncertain",
+  "High: source of subtype labels (Phase 4)", "annotation", "full text via Europe PMC (2026-11-03)"),
 ]
 
 out = Path(__file__).resolve().parents[1] / "results" / "tables" / "literature_comparison.csv"
