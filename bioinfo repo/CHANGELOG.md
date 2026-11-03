@@ -12,6 +12,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Phase 3: preprocessing (gene annotation and filters, TPM-scale detection, GDSC2 responses, CTRP AUC on full and GDSC2-shared dose ranges, GPL96 probe map), sample/response QC, distribution figures and report.
 - Phase 4: subtype annotation (Dai 2017 + derived fill-in), Spearman/partial/DE discovery for paclitaxel and epirubicin, locked 50-gene signatures (SHA256), volcano/heatmap/scatter figures, discovery report.
 - Phase 5: MSigDB 2026.2 (Hallmark, Reactome, GO:BP) prerank GSEA with primary, all-expressed and TN-adjusted rankings; rank-based single-sample pathway scores; dot plots, comparison figure and report.
+- Phase 6: CTRP cross-screen replication at gene, pathway (single-sample), signature and GSEA levels; all/shared/CTRP-only line sets; replication figures and report.
 
 ### Fixed
 - Downloader compared decompressed bytes with gzip Content-Length; now compares wire bytes.

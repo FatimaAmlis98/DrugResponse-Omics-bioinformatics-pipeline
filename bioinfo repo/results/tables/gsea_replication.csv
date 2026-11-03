@@ -1,0 +1,3 @@
+drug,ctrp_compound,relation,ctrp_outcome,outcome_role,line_set,n_lines,inference,n_sets,spearman_nes,spearman_nes_p,n_disc_fdr25,n_disc_fdr25_same_sign,n_disc_fdr25_same_sign_ctrp_fdr25
+paclitaxel,paclitaxel,same compound,auc_full,primary,all_ctrp,34,True,47,0.3016882516188714,0.039315701711985174,13,10,6
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_full,primary,all_ctrp,36,True,47,0.18697964847363552,0.20821682143864786,17,12,5

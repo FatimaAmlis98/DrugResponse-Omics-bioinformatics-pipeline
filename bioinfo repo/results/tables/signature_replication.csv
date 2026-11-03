@@ -1,0 +1,13 @@
+drug,ctrp_compound,relation,ctrp_outcome,outcome_role,line_set,n_lines,inference,signature_rho,signature_p_one_sided,n_signature_genes
+paclitaxel,paclitaxel,same compound,auc_full,primary,all_ctrp,34,True,0.6430863254392665,2.049470445405926e-05,50.0
+paclitaxel,paclitaxel,same compound,auc_full,primary,shared,29,True,0.6049261083743841,0.00025424185463034397,50.0
+paclitaxel,paclitaxel,same compound,auc_full,primary,ctrp_only,5,False,0.7999999999999999,,
+paclitaxel,paclitaxel,same compound,auc_shared_range,secondary,all_ctrp,34,True,0.6513368983957218,1.5102694629832526e-05,50.0
+paclitaxel,paclitaxel,same compound,auc_shared_range,secondary,shared,29,True,0.6487684729064038,7.040033118095255e-05,50.0
+paclitaxel,paclitaxel,same compound,auc_shared_range,secondary,ctrp_only,5,False,0.8999999999999998,,
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_full,primary,all_ctrp,36,True,0.6061776061776062,4.4581173102505466e-05,50.0
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_full,primary,shared,30,True,0.5310344827586206,0.0012666860726184503,50.0
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_full,primary,ctrp_only,6,False,0.7714285714285715,,
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_shared_range,secondary,all_ctrp,36,True,0.5364221364221364,0.0003725120059883738,50.0
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_shared_range,secondary,shared,30,True,0.4887652947719689,0.0030657026836320347,50.0
+epirubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",auc_shared_range,secondary,ctrp_only,6,False,0.5428571428571429,,
