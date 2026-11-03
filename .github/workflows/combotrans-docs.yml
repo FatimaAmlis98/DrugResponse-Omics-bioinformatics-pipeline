@@ -1,0 +1,21 @@
+name: ComboTrans documentation
+on:
+  push:
+    paths: ["combo-trans/docs/**", "combo-trans/mkdocs.yml", ".github/workflows/combotrans-docs.yml"]
+  pull_request:
+    paths: ["combo-trans/docs/**", "combo-trans/mkdocs.yml", ".github/workflows/combotrans-docs.yml"]
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: combo-trans
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "mkdocs>=1.6" "mkdocs-material>=9.5"
+      - run: mkdocs build --strict
