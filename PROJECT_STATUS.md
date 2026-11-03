@@ -17,38 +17,46 @@
 - Feasibility gate: **proceed, narrowed** (feasibility report §3–4). Novelty is 4/10.
 
 ## Current phase
-**Phases 3–4 in progress.** The user approved the revised design (option A) and the streaming plan on 2026-11-03.
+**Phase 5 (primary analyses), in progress.** The user approved the revised design (option A) and the streaming plan on 2026-11-03.
 
-### Done in this phase
+### Infrastructure (done)
 - Package `src/drug_memory_atlas/`:
-  - configuration
-  - provenance ledger (`data/processed/provenance.jsonl`)
-  - download manager (resume, size and checksum checks)
-  - GEO parsing
-  - metadata schema and condition mapping (`config/datasets.yaml`)
-  - Benjamini-Hochberg FDR by family
-  - replicate-level bootstrap
-  - persistence and reversibility metrics
-  - E0–E5 evidence rules
-  - DESeq2 wrapper
-  - CLI (`audit`, `download`, `harmonize`)
-- **Tests:** 37 passing (`pytest`); `ruff check .` is clean.
-- **Downloaded:**
-  - GSE145356 counts (5.7 MB)
-  - GSE279162 matrices (728 MB)
-  - GSE253739 matrices (614 MB)
-  - figshare cell-to-clone table (35 MB)
-  - Oliveira barcode tables (streamed)
-- **Running:** streaming extraction of the Oliveira Seurat objects from the 37 GB Zenodo archive (`scripts/stream_extract_archive.py`; log in `data/raw/oliveira2025/extraction.log`).
-- **First result:** GSE145356 persistence analysis (`reports/statistical_results/GSE145356/`). The CPT-11 DTP state is largely reversed after regrowth (projection 0.14, 95% CI 0.01–0.29). 179 of 3,889 responsive genes remain significantly altered in the same direction.
+  - config, provenance ledger, verified downloads
+  - GEO parsing, metadata schema and condition dictionary
+  - QC, depth equalisation
+  - DESeq2 wrapper, persistence metrics, lineage decomposition, clone bootstrap
+  - BH FDR, replicate bootstrap, E0–E5 rules
+  - CLI
+- **Tests:** 46 passing; `ruff check .` is clean.
+- **Data:**
+  - GSE145356, GSE279162, GSE253739
+  - Oliveira 2025 organoids, extracted from the 37 GB Zenodo archive by streaming (MD5 verified)
+  - Organoid raw counts exported from Seurat with R (`scripts/seurat_export.R`)
+- **Docs:** `docs/methodology.md`, `docs/analysis_decisions.md` (D1–D11)
+
+### Results so far (cross-study snapshot)
+
+| Study | Design | Persistence after drug-free interval | Selection vs within-lineage | Max evidence |
+|---|---|---|---|---|
+| GSE145356, CRC PDX (bulk, n = 3) | CPT-11 on drug → regrowth | Projection 0.14 (CI 0.01–0.29; robust 0.06–0.18); 179 of 3,889 genes still significant | n/a (no lineage) | E3 (batch caveat) |
+| Oliveira 2025, CRC organoid (n = 1/stage) | Parental → on drug → 2-week holiday | Trametinib 0.42, MK-2206 0.41, KU 0.15, capivasertib ~0 | Selection ≤ 0.04 despite strong clonal selection | E2 |
+| GSE279162, melanoma WM989 (n = 1/arm) | Untreated → cisplatin/doxorubicin + 2-week holiday | Shift 7–10 vs noise 2.0 (no on-drug sample, so no projection) | Selection 0.27 (cisplatin), 0.01 (doxorubicin) | E2 |
+
+**Emerging pattern (descriptive, not yet E4):**
+1. Post-treatment states range from fully reversed to about 40% persistent. This depends on the drug, not only the model.
+2. In both lineage-traced systems, strong changes in clonal composition coexist with expression shifts that are mostly within-lineage.
 
 ## Next recommended action
-1. When the extraction finishes: check the MD5 result, then read the Seurat objects (R is not installed; try the Python `rdata` package, otherwise install R).
-2. Sensitivity analyses for GSE145356.
-3. Quality control and pseudobulk for GSE279162; lineage tables for GSE253739.
-4. Write `docs/methodology.md` and `docs/analysis_decisions.md`.
+1. Finish exporting organoid MSS batch 2 and MSI (oxaliplatin and ERK inhibitor, 3 weeks drug-free), then run the same analysis.
+2. Sensitivity analyses:
+   - organoid responsive-gene threshold
+   - leaving out the dominant clone (GSE279162, organoids)
+3. Pathway analysis (GSEApy, MSigDB Hallmark) of persistent vs reversed programs; check for shared programs across studies (E4 assessment).
+4. GSE253739: lineage dynamics under sequential treatment, including cisplatin → cisplatin.
+5. Figures, then the Streamlit app, then the manuscript framework.
 
 ## Outstanding issues
-- GSE253739: the methods give two different trametinib doses (2.5 nM and 2.5 µM).
-- Oliveira: replicate structure still to be confirmed.
+- Single-cell datasets have n = 1 per condition, so evidence there is exploratory.
+- No time-matched untreated controls in the single-cell data.
+- GSE253739: the methods give two trametinib doses (2.5 nM and 2.5 µM).
 - Su et al. 2026: no data accession located.
