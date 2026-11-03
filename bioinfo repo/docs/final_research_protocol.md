@@ -1,0 +1,101 @@
+# Research protocol (pre-registration draft v0.1)
+
+**Status:** DRAFT, frozen only after (1) the Phase 2 audit runs on real data and (2) the user approves the drug and dataset selection. Any later change is recorded in §9 with its reason. Changes made after seeing results are labelled *post hoc*.
+
+## 1. Questions
+- **Q1.** Which baseline gene-expression features are associated with GDSC2 response (LN_IC50) to each selected drug in breast cancer cell lines?
+- **Q2.** Do gene-level and pathway-level associations replicate in CTRP v2 (AUC), and is pathway-level reproducibility higher than gene-level reproducibility? This is the **primary hypothesis H1**.
+- **Q3.** Is a fixed, cell-line-derived signature associated with pCR in neoadjuvant cohorts, interpreted at regimen level?
+
+## 2. Data (subject to the Phase 2 audit)
+
+| Role | Source | Measure |
+|---|---|---|
+| Discovery response | GDSC2 release 8.5 | LN_IC50 (primary), AUC (secondary) |
+| Expression | DepMap, one pinned release | log2(TPM+1), protein-coding |
+| Replication response | CTRP v2 (2015) | area_under_curve |
+| Clinical | GSE25065, GSE20271 (GPL96) | pCR vs RD; pre-treatment samples only |
+
+**Breast definition:** source annotation (GDSC `TCGA_DESC=BRCA`; CTRP `ccle_primary_site=breast`) **and** DepMap `OncotreeLineage=Breast`. Disagreements are reported.
+
+**Cell-line identity:** Sanger model ID → COSMIC ID → RRID → normalised name (flagged). All unmatched lines are reported.
+
+## 3. Pre-specified analyses
+
+### 3.1 Expression filtering (fit on discovery only)
+Protein-coding genes with log2(TPM+1) ≥ 1 in ≥ 20 % of discovery breast lines, plus the top 5,000 by variance. The threshold is fixed here; the alternatives (≥10 %, ≥30 %, no variance filter) appear only in robustness.
+
+### 3.2 Gene-level association (primary)
+- Spearman ρ between expression and LN_IC50 for each gene, with a Fisher-z 95 % CI and n recorded.
+- Benjamini–Hochberg FDR within each drug.
+- Sign convention: ρ > 0 means higher expression goes with resistance.
+- Significance: FDR < 0.10. A low yield is expected and will be reported as observed.
+
+### 3.3 Subtype
+Subtype labels come from published cell-line annotations, with the source recorded in Phase 3. Per-subtype n is reported. Partial Spearman adjusting for a basal vs luminal indicator is used only if each level has ≥ 8 lines. No other covariates are included.
+
+### 3.4 Differential expression (secondary)
+Groups are the **tertiles** of LN_IC50 (top vs bottom), Mann–Whitney U with BH correction. **Quartiles** are a pre-specified sensitivity cut. No other cut-offs are used.
+
+### 3.5 Pathway level
+- GSEApy prerank on the ρ-ranked list. MSigDB Hallmark is the primary collection; Reactome and GO BP are secondary. Collection versions are recorded.
+- 1,000 permutations, seed `20261103`, FDR < 0.25 (GSEA convention).
+- Additionally, per-line single-sample pathway scores (rank-based) correlated with response give a pathway-level ρ directly comparable to the gene-level ρ.
+
+### 3.6 Replication (CTRP)
+Signatures are locked before any CTRP data are read. The same ρ is computed in CTRP breast lines. Expected sign: GDSC LN_IC50 and CTRP AUC are both "higher = more resistant", and this is confirmed from the CTRP documentation in Phase 3.
+
+Metrics:
+- (a) sign concordance among discovery-significant features;
+- (b) Spearman correlation of ρ_GDSC vs ρ_CTRP across all features;
+- (c) the number of features with FDR < 0.10 in CTRP.
+
+All metrics are computed on (i) all CTRP lines, (ii) shared lines, and (iii) CTRP-only lines (if n ≥ 8).
+
+### 3.7 Gene vs pathway reproducibility (H1, primary)
+- **Statistic:** Δ = r_pathway − r_gene. Here r is the Spearman correlation of discovery vs replication ρ across features, with pathway scores from 3.5 and genes from 3.2.
+- **Inference:** a 95 % CI from 2,000 cell-line bootstrap resamples (resampling lines jointly in both screens for shared lines). A random-gene-set null, matched on set size, controls for the averaging effect.
+- **H1 is supported** if the CI excludes 0 **and** Δ exceeds the 95th percentile of the random-set null.
+
+### 3.8 Stability
+- Bootstrap (B = 1,000), leave-one-line-out, response metric (LN_IC50 vs AUC), filtering thresholds, and subtype restriction.
+- **Stability score** for each feature: the fraction of perturbations in which the sign matches the full-data ρ **and** |ρ| ≥ the median |ρ| of that run. It is reported only as a descriptive frequency, not as an established metric. Its behaviour is checked on synthetic data with a known signal.
+
+### 3.9 Clinical transport
+- **Signature:** the top 50 genes by |ρ| among FDR-passing genes, or among all genes if fewer than 50 pass. This rule is fixed now. The signature is locked before any GEO expression is read.
+- **Score:** mean z-score of resistance genes minus mean z-score of sensitivity genes, computed within each cohort.
+- **Analysis:**
+  - Logistic regression of pCR on score, then score + ER status if n_events/variables ≥ 10.
+  - AUROC with bootstrap CI and AUPRC.
+  - Calibration only if a model is fitted.
+- **GSE20271:** the paclitaxel signature is analysed by arm, and the score × arm interaction is the only analysis that bears on paclitaxel specificity. The doxorubicin signature can only be analysed as regimen-level association.
+- **Comparators:** an oncoPredict-style ridge model trained on all GDSC2 breast lines, and a proliferation-only score, which is a known pCR correlate and acts as a negative-control baseline.
+
+## 4. Optional ML (secondary, only after §3 is complete)
+- Elastic Net and Random Forest, nested 5×5 CV with feature filtering inside folds.
+- A naive mean baseline (following DrEval).
+- Reported only as context.
+
+## 5. Leakage rules
+- CTRP and GEO data are not read by any discovery step; the code enforces this through separate stages.
+- Preprocessing parameters are fit on discovery data only.
+- No cut-off is chosen after looking at results.
+
+## 6. Feasibility targets (Phase 2)
+- ≥ 20 GDSC2 breast lines with matched expression per drug.
+- ≥ 15 CTRP breast lines with matched expression per drug.
+- ≥ 1 pre-treatment cohort with pCR labels.
+- If a drug fails, it is replaced only from `config/drugs.yaml: alternatives`, chosen by coverage and clinical relevance, and only with user approval.
+
+## 7. Reporting
+- All results are reported, including null results.
+- Effect sizes come with CIs.
+- Lines excluded at each step are listed.
+
+## 8. Software and seeds
+Python 3.11, versions in `requirements-lock.txt`, seed `20261103`.
+
+## 9. Amendments log
+| Date | Change | Reason | Post hoc? |
+|---|---|---|---|
+| 2026-11-03 | Draft created | n/a | n/a |
