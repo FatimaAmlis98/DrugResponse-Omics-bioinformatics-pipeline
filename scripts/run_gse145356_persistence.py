@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -91,7 +90,9 @@ def main() -> int:
     )
     responsive = (df.padj_treat < PARAMS["treat_padj"]) & df.persistence_ratio.notna()
     df.loc[~responsive, "persistence_ratio"] = np.nan
-    df["persistence_call"] = classify_persistence(df.persistence_ratio, PARAMS["persistent_at"], PARAMS["reversed_below"])
+    df["persistence_call"] = classify_persistence(
+        df.persistence_ratio, PARAMS["persistent_at"], PARAMS["reversed_below"]
+    )
     # A 'persistent' call additionally needs the withdrawal effect itself to be significant and same-signed.
     df["withdrawal_significant_same_sign"] = (df.padj_wd < 0.05) & (np.sign(df.beta_wd) == np.sign(df.beta_treat))
     path = OUT / "persistence_genes.csv"

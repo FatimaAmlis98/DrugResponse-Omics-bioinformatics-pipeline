@@ -46,7 +46,25 @@ Labels based on the persistence ratio alone ("persistent" 489, "opposite_directi
 4. **Undocumented harvest time.** Regrowth started 31–44 days after stopping, but the harvest day after withdrawal is not stated. The regrowth tumours are also an outgrowth, so their composition can differ from the DTP tumours.
 5. **One model.** This is a single PDX model (POP66) and one drug.
 
+## Sensitivity analyses (`sensitivity.csv`, `scripts/run_gse145356_sensitivity.py`)
+
+| Check | Projection (primary 0.14) |
+|---|---|
+| Gene-selection thresholds (\|LFC\| 0.5/1/2 × FDR 0.01/0.05/0.1) | 0.13–0.14 |
+| Leave one tumour out (13 tumours) | 0.06–0.18 (the lowest is from dropping one DMSO tumour, GSM4315311) |
+| Split-sample selection (select on 2 vs 2 tumours, estimate on held-out tumours) | 0.12–0.17, so the winner's-curse bias is small |
+| Regrowth vs pooled DMSO + Saline vehicle | 0.13 |
+| **Negative control:** DMSO vs Saline (two vehicles) | **−0.01** (residual fraction 0.24, cosine −0.06) |
+| FOLFIRI regrowth vs Saline | 0.36 |
+| CPT-11 resistant (continuous treatment, 7 months) vs DMSO | 0.24 |
+
+**What this changes**
+
+1. **Projection is robust.** The small residual CPT-11 signature after regrowth (about 0.1–0.2) does not depend on thresholds, on any single tumour, or on the choice of vehicle.
+2. **The residual fraction mostly measures noise.** Two vehicle groups that should not differ already give 0.24. So the 0.31 for regrowth is mostly noise, and the residual fraction should not be reported as a persistence measure for n = 3 groups. **Projection and the significance-based gene count are the measures to use.**
+3. **FOLFIRI regrowth keeps more of the signature (0.36) than CPT-11 alone (0.14).** This is exploratory. The FOLFIRI arm differs in drug (adds 5-FU/LV) and in vehicle (Saline rather than DMSO), and its DE contrast found only 5 FDR-significant genes, so it is not statistically established.
+4. **Long-term resistant tumours (continuous drug) keep 0.24.** That is less than the on-drug DTP state, so long-term resistance is not simply a frozen DTP state.
+
 ## Next steps
 
-- Sensitivity analyses: alternative thresholds, leave-one-tumour-out, and the FOLFIRI regrowth arm.
 - Pathway-level persistence analysis on the 179 persistent genes.
