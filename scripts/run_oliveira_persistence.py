@@ -33,9 +33,9 @@ from drug_memory_atlas.preprocessing.normalization import downsample_cells, log_
 from drug_memory_atlas.preprocessing.qc import flag_low_quality, qc_metrics, qc_summary
 from drug_memory_atlas.provenance import ProvenanceRecord, append_record
 
-BATCH = "MSS_batch1"
+BATCH = sys.argv[1] if len(sys.argv) > 1 else "MSS_batch1"
 SRC = DATA_DIR / "interim" / "oliveira2025" / BATCH
-OUT = REPORTS_DIR / "statistical_results" / "Oliveira2025"
+OUT = REPORTS_DIR / "statistical_results" / "Oliveira2025" / ("" if BATCH == "MSS_batch1" else BATCH)
 LEDGER = PROCESSED_DIR / "provenance.jsonl"
 PARAMS = {
     "qc_nmads": 4.0,
@@ -59,7 +59,35 @@ def load():
     a = ad.AnnData(X=X.astype(np.float32), obs=md, var=pd.DataFrame(index=genes))
     a.var_names_make_unique()
     a.obs["clone_id"] = a.obs["bc44"].where(a.obs["bc44"].notna(), None)
+    if "sample_id" not in a.obs:
+        a.obs["sample_id"] = a.obs["orig.ident"].astype(str)
     return a
+
+
+def build_series(obs: pd.DataFrame) -> tuple[np.ndarray, list[tuple[str, str, str, str]]]:
+    """Condition label per cell and (name, parental, under_drug, expansion) series for this batch.
+
+    MSS_batch1 (Experiment 1): one shared parental; first-window drugs from drug1/stage/treatment_window.
+    MSI / MSS_batch2 (Experiment 2): each genotype background (none, CENPE, CENPE_MPS1 CIN induction)
+    has its own DMSO parental; drug in drug2; stages DMSO -> under_drug -> expansion (3 weeks drug-free).
+    """
+    if "treatment_window" in obs:
+        cond = np.where(obs.stage == "parental", "parental", None).astype(object)
+        first = (obs.treatment_window == "1st").to_numpy()
+        cond[first] = (obs.drug1[first] + "|" + obs.stage[first]).to_numpy()
+        drugs = sorted(obs.drug1[first].dropna().unique())
+        return cond, [(d, "parental", f"{d}|under_drug", f"{d}|expansion") for d in drugs]
+    geno = obs.drug1.fillna("none").astype(str)
+    stage = obs.stage.astype(str)
+    cond = np.where(stage == "DMSO", geno + ":parental", geno + ":" + obs.drug2.astype(str) + "|" + stage)
+    present = set(cond)
+    series = []
+    for g in sorted(geno.unique()):
+        for d in sorted(obs.drug2[obs.drug2 != "DMSO"].dropna().unique()):
+            keys = (f"{g}:parental", f"{g}:{d}|under_drug", f"{g}:{d}|expansion")
+            if all(k in present for k in keys):
+                series.append((f"{d} [{g}]", *keys))
+    return cond.astype(object), series
 
 
 def cluster_bootstrap_projection(expr, groups, clones, keys, genes, n_boot, rng):
@@ -107,21 +135,16 @@ def main() -> int:
     obs = a.obs.reset_index(drop=True)
     clones = obs.clone_id.to_numpy(dtype=object)
 
-    # condition labels for the first treatment window
-    cond = np.where(obs.stage == "parental", "parental", None).astype(object)
-    first = (obs.treatment_window == "1st").to_numpy()
-    cond[first] = (obs.drug1[first] + "|" + obs.stage[first]).to_numpy()
-    drugs = sorted(obs.drug1[first].dropna().unique())
+    cond, series = build_series(obs)
 
     div = [{"sample_id": s, **diversity(clone_frequencies(o.clone_id))} for s, o in obs.groupby("sample_id")]
     pd.DataFrame(div).to_csv(OUT / "clone_diversity.csv", index=False)
 
-    par = np.flatnonzero(cond == "parental")
-    half = rng.permutation(par)[: len(par) // 2]
     rows, dec_rows, gene_tables, full_tables = [], [], [], []
-    for d in drugs:
-        k_par, k_und, k_exp = "parental", f"{d}|under_drug", f"{d}|expansion"
+    for d, k_par, k_und, k_exp in series:
         m = {k: cond == k for k in (k_par, k_und, k_exp)}
+        par = np.flatnonzero(m[k_par])
+        half = rng.permutation(par)[: len(par) // 2]
         if min(v.sum() for v in m.values()) < 50:
             print(f"skip {d}: too few cells {[int(v.sum()) for v in m.values()]}")
             continue
