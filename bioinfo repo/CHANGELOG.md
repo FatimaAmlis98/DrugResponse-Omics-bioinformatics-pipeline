@@ -14,6 +14,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Phase 5: MSigDB 2026.2 (Hallmark, Reactome, GO:BP) prerank GSEA with primary, all-expressed and TN-adjusted rankings; rank-based single-sample pathway scores; dot plots, comparison figure and report.
 - Phase 6: CTRP cross-screen replication at gene, pathway (single-sample), signature and GSEA levels; all/shared/CTRP-only line sets; replication figures and report.
 - Phase 7: H1 test (bootstrap + size-matched random-set null), stability scores with permutation-calibrated null, leave-one-out, metric/method/filter/subtype robustness; figures and report. H1 not supported.
+- Phase 8: lock-verified transport of signatures to GSE25065/GSE20271; AUROC/AUPRC, ER-adjusted logistic models, arm interaction, proliferation and ridge comparators; figure and report.
 
 ### Fixed
 - Stability-score null corrected (≈0.38, not 0.25) after synthetic validation, before real-data use.

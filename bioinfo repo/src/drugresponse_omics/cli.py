@@ -8,6 +8,7 @@
     drugresponse-omics pathways
     drugresponse-omics validate
     drugresponse-omics robustness
+    drugresponse-omics clinical
 
 Later phases (discover, validate, report) are added as they are implemented.
 """
@@ -45,6 +46,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("pathways", help="Phase 5: pathway enrichment and single-sample scores")
     sub.add_parser("validate", help="Phase 6: cross-screen replication in CTRP")
     sub.add_parser("robustness", help="Phase 7: robustness, stability and H1 test")
+    sub.add_parser("clinical", help="Phase 8: locked-signature transport to GEO cohorts")
     return p
 
 
@@ -99,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
         from .robustness import run_robustness
 
         run_robustness(cfg)
+        return 0
+    if args.command == "clinical":
+        from .clinical_validation import run_clinical
+
+        run_clinical(cfg)
         return 0
     return 1
 

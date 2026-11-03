@@ -1,0 +1,5 @@
+drug,accession,signature_genes,matched_in_cohort
+epirubicin,GSE25065,50,34
+epirubicin,GSE20271,50,34
+paclitaxel,GSE25065,50,39
+paclitaxel,GSE20271,50,39
