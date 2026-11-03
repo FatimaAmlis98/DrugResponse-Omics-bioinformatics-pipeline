@@ -1,150 +1,158 @@
 # Dataset Feasibility Report: Drug Memory Atlas
 
-**Status:** PRELIMINARY, Phase 2 (Part 3 of the master prompt)
-**Date:** 2026-11-03
-**Companion file:** `dataset_manifest.csv`
+**Status:** Phase 2 complete (verified against primary sources)
+**Date:** 2026-11-03 (revision 2; replaces the snippet-based draft)
+**Companion files:** `dataset_manifest.csv`, `geo_sample_tables/` (per-sample GEO metadata, with provenance and SHA-256 checksums)
 
 ---
 
-## 0. Critical limitation of this audit
+## 0. How this audit was done
 
-The master prompt requires inspecting **actual GEO sample lists, characteristics and supplementary files**. That was **not possible**: this session's network policy blocks `www.ncbi.nlm.nih.gov`, `zenodo.org`, `www.ebi.ac.uk`, `doi.org` and the metadata mirrors. Every entry below comes from web-search snippets of paper abstracts and data-availability statements.
-
-As a result:
-
-- **No dataset could be verified** for a drug-free (withdrawal) interval, time-matched controls, replicate counts, cell counts or barcode-to-cell linkage.
-- Unverifiable fields are recorded as `unknown`. Nothing has been inferred from titles.
-- **No tier assignment below is final.**
-
-To finish this audit, allow these hosts in the environment's network settings: `ncbi.nlm.nih.gov` (including `ftp.` and `eutils.`), `ebi.ac.uk`, `zenodo.org`, `doi.org`.
+- **GEO:** the full SOFT metadata (series and every sample) was downloaded for 8 series with `scripts/audit_geo_metadata.py`. Per-sample tables are in `geo_sample_tables/`.
+- **Papers:** methods and data-availability sections were read in the full text of Schaff 2024 (PMC11003565), Schaff 2026 (PMC13261651), Oliveira 2025 (PMC12314525) and Rehman 2021 (PMC8437243).
+- **Other repositories:** checked the Zenodo record 11058999 file list, the figshare barcode deposits and the authors' analysis code for Oliveira 2025 (to read the sample-stage labels).
+- **References:** all DOIs were checked against Crossref.
+- **Downloads:** no expression data were downloaded. Only metadata.
 
 ---
 
-## 1. Inclusion criteria (fixed before looking at results)
+## 1. Inclusion criteria (unchanged; fixed before results)
 
-**Primary persistence analysis (Tier 1), all required:**
-- an identifiable cancer model
-- a documented treatment (agent, dose, duration)
-- a **documented drug-free interval** after treatment
-- an untreated or pretreatment reference
-- usable expression data (counts preferred)
-- enough metadata to rebuild the timeline
-
-**Tier 2:** Tier 1, plus biological replicates, time-matched untreated controls and two or more time points.
-
-**Tier 3:** Tier 1 or 2, plus barcodes linked to single-cell expression, and/or a measured same-drug rechallenge after withdrawal.
-
-**Exploratory:** relevant, but missing at least one Tier 1 item. It may still qualify for a *separate* analysis (for example, clonal selection without withdrawal).
-
-**Excluded:** cannot answer the question, or its contents cannot be confirmed.
-
----
-
-## 2. The three named candidate datasets
-
-### Dataset A: GSE253739 (Schaff et al., Cell Systems 2024)
-
-| Question | Answer from available evidence |
+| Tier | Requirement |
 |---|---|
-| Samples and conditions | WM989 melanoma. A first treatment with dabrafenib + trametinib, then a second treatment with dabrafenib + trametinib, cisplatin or CoCl2. The paper's UMAP shows 9 first/second-treatment combinations. **Exact GSM list not inspected.** |
-| Matched controls | unknown |
-| Withdrawal or drug holiday | **Not documented** in any retrieved text. "Sequential" means switching treatments; that is not a drug-free interval. |
-| Multiple time points | Yes, reported: about 4 weeks and 6.5–8 weeks |
-| Barcodes in deposited files | Barcoding is reported; whether barcode-to-cell tables are in GEO is **unknown** |
-| Barcode linked to expression per cell | Implied by the paper's clone-level expression analysis; **unverified** |
-| Rechallenge measured | A second treatment, yes. A same-drug rechallenge **after washout** is not verified. |
-| Biological replicates | unknown |
-| Cells per condition | unknown |
-| Files | Raw data about 613 MB (snippet); BioProject PRJNA1065896 |
+| **Tier 1** | Cancer model, documented treatment, **documented drug-free interval**, untreated or pretreatment reference, usable expression data, reconstructable timeline |
+| **Tier 2** | Tier 1 + biological replicates + time-matched controls + two or more time points |
+| **Tier 3** | Tier 1/2 + lineage barcodes linked to expression, and/or measured same-drug rechallenge |
+| **Exploratory** | Missing at least one Tier 1 item; may still qualify for a separate analysis |
+| **Excluded** | Cannot address the question |
 
-**Provisional tier:** Exploratory for persistence. A **strong candidate (Tier 3-like) for clonal selection versus within-lineage state**, which does not require a withdrawal.
+---
 
-### Dataset B: GSE279162 (Schaff et al., Cell Genomics 2026)
+## 2. Verified findings per dataset
 
-| Question | Answer |
+### Dataset C: Oliveira et al. 2025, *Cancer Research* (Zenodo 11058999; EGA EGAD50000001495). **Best dataset found.**
+
+- **Model:** colorectal patient-derived organoids. F-016 is MSS and AKT-mutant; CRC0282 is MSI. Both carry expressed CloneTracker XP lineage barcodes, **linked to individual cells**.
+- **Experiment 1 (MSS):**
+  - First treatment with an AKT inhibitor (MK-2206 or capivasertib), the MEK inhibitor trametinib, or the mTOR inhibitor KU-0063794.
+  - Then a **2-week drug holiday**.
+  - Then a cross-over to a second drug for 45 days.
+  - Then a drug-free expansion of about 2 weeks.
+- **Experiment 2 (MSS + MSI):** oxaliplatin or the ERK inhibitor SCH772984, with or without induced chromosomal instability, for 5 weeks, followed by **3 weeks drug-free**.
+- **Single-cell sample stages** (from the authors' code): `parental` (DMSO), `under_drug`, and `expansion` (post-holiday), for the first and second treatment windows.
+- **Modalities:** scRNA-seq, scMultiome (RNA + ATAC, MSS batch 1), scDNA-seq, bulk, low-pass WGS and barcode tables.
+- **Access:**
+  - Processed data (Seurat objects, ArchR projects, barcode tables) are **open under CC-BY-4.0**, but as **one 37.4 GB archive**.
+  - Raw reads are **EGA controlled-access**. They are not needed.
+- **Limitations:**
+  - Single-cell libraries pool 3 wells, so there is **likely n = 1 per condition** (to be confirmed from the objects).
+  - The post-holiday expansion has no parallel time-matched DMSO arm.
+  - Only 2 patients.
+  - The second treatment is a *different* drug, so there is **no same-drug rechallenge**.
+- **Tier:** **Tier 3 (provisional).** It is eligible for persistence, reversibility, and clonal selection versus within-lineage change. It is *not* eligible for rechallenge.
+
+### GSE145356: Rehman et al. 2021, *Cell*. Colorectal PDX, bulk RNA-seq.
+
+- **Arms** (3 tumours each): vehicle (Saline, DMSO; CTRL n = 4), 5-FU/LV, **CPT-11 DTP** (on treatment, harvested day 28), **CPT-11 regrowth** and **FOLFIRI regrowth** (after treatment stopped; regrowth started 31–44 days after stopping), and CPT-11-resistant (7 months).
+- **Data:** HTSeq raw read counts per sample are in GEO (small).
+- **Rechallenge:** measured phenotypically. Regrowth tumours were re-implanted, re-treated, and **remained sensitive**. There is no RNA-seq of the rechallenge.
+- **Critical caveat:** there are two sequencing batches.
+  - Batch A: `CPT_1–3` (DTP) and `CTRL1–4`.
+  - Batch B (`66_BRCD_*`): regrowth tumours, Saline, DMSO and 5-FU/LV.
+  - Each contrast (DTP vs vehicle; regrowth vs vehicle) is therefore valid **only within its batch**. A direct DTP-vs-regrowth comparison is confounded by batch.
+- **Tier:** **Tier 2 (bulk).** It is the **only dataset with true biological replicates** for the persistence contrast, so it is the only one that can reach evidence level E3.
+
+### GSE279162: Schaff et al. 2026, *Cell Genomics*. Melanoma, WM989 A6-G3.
+
+- **Samples:** 9. These are an untreated population (3 sequencing lanes, which are **technical, not biological, replicates**) and one 4-week endpoint per arm:
+  - **Continuous arms:** dabrafenib, trametinib, CoCl2, acidic media.
+  - **Withdrawal arms:** cisplatin and doxorubicin, given for **2 weeks followed by a 2-week drug holiday**.
+- **Barcodes:** gDNA barcodes have 2 biological replicates (figshare). Barcodes from 10x cDNA are on Science Data Bank.
+- **Limitations:**
+  - There is no on-treatment cisplatin or doxorubicin sample, so only *baseline vs post-withdrawal* is estimable. The treatment-phase effect and the persistence ratio are not.
+  - The untreated reference is from day 0, not time-matched.
+  - n = 1 single-cell sample per arm.
+- **Tier:** **Tier 1** for the cisplatin and doxorubicin arms (exploratory statistics). The other arms are Exploratory.
+
+### GSE253739: Schaff et al. 2024, *Cell Systems*. Melanoma, WM989.
+
+- **Samples:** 12 scRNA-seq samples. Round 1 is dabrafenib + trametinib, cisplatin or CoCl2 (4 weeks). Round 2 crosses each over to all 3 agents, giving 9 combinations.
+- **Correction to the earlier draft:** the cisplatin arm **is** a withdrawal design. It is 3 days of 15 µM cisplatin followed by about 25 days drug-free. Cisplatin → cisplatin is therefore a same-drug second exposure after a drug-free period, with a clone-abundance readout.
+- **There is no untreated single-cell sample.** The pre-treatment population exists only as gDNA barcode counts.
+- **Barcodes:** on figshare (CC-BY-4.0). `FeatureReference_filtered.csv` is 36 MB; the processed starcode outputs are 1.7 GB.
+- **Tier:** Exploratory for persistence (no transcriptomic baseline). Strong for **clonal selection and clone-level response to sequential treatment**.
+
+### Checked and not eligible for the persistence analysis
+
+| Accession | Reason |
 |---|---|
-| Treatments | Acid, cisplatin, CoCl2, dabrafenib, doxorubicin, trametinib (six conditions) |
-| Withdrawal interval | unknown |
-| Rechallenge | unknown |
-| Untreated controls | unknown (a pre-treatment barcoded population is implied by "pre-existing states") |
-| Barcodes usable | Barcodes are reported; usability is unverified |
-| Replicates | unknown |
-| Longitudinal or endpoint | It appears to be **endpoint conditions** after splitting one barcoded population; unverified |
-| Can it validate A independently? | **No.** It comes from the same lab family and the same WM989 lineage (A6-G3 subline). It can test *robustness*, not *independent replication*. |
-
-**Provisional tier:** Exploratory.
-
-### Dataset C: Zenodo 11058999 / DOI 10.1158/0008-5472.CAN-25-0999
-
-- The DOI **could not be found** in searches. The prefix belongs to *Cancer Research*, but no matching article surfaced.
-- The Zenodo record was not reachable, and search returned no description of it.
-- It is **not confirmed** that this record belongs to this paper, or that it contains expression data.
-
-**Provisional tier:** **Excluded until verified.** Please check this DOI. It may contain a typo.
+| GSE150949 (Oren 2021, PC9) | Continuous osimertinib only (days 0/3/7/14). No withdrawal samples in GEO. |
+| GSE299589 / GSE299711 (MeRLin) | Continuous in vivo dabrafenib + trametinib until relapse. No withdrawal. |
+| GSE142119 (GBM) | No withdrawal documented in the series design. |
+| GSE155342 (Chang 2022) | Parental vs DTP bulk only; no withdrawal in GEO. |
+| GSE161298 (Rewind) | No withdrawal; same WM989 system. Excluded. |
+| Nat Commun 2026 "sequential waves" | A good design (drug release), but no data accession was located. |
 
 ---
 
-## 3. Additional candidates found
+## 3. Mandatory feasibility gate (revised)
 
-These are listed in `dataset_manifest.csv`. All are **Exploratory pending verification**.
-
-| Accession | Cancer | Why it matters | Key unknown |
-|---|---|---|---|
-| GSE150949 (Oren 2021, Watermelon) | NSCLC, PC9 | Expressed lineage barcodes; resensitization after drug removal reported | Were post-withdrawal cells sequenced? |
-| GSE145356 (Rehman 2021) | Colorectal (PDX) | A reversible DTP state with recurrence after stopping treatment | Bulk only; sample design unknown |
-| GSE155227 (Chang 2022) | Breast HER2+ | scRNA-seq + barcodes, a second cancer type | Withdrawal arm |
-| GSE142119 | Glioblastoma | Separates genetic and non-genetic resistance | Withdrawal arm |
-| GSE299589 / GSE299711 (MeRLin) | Melanoma | Newer barcoding + scRNA-seq | Withdrawal arm; independence from WM989 |
-| Marsolier 2022 (TNBC) | Breast TNBC | Single-cell chromatin + lineage: rare epigenetic evidence | scRNA accession |
-| Nat Commun 2026 "sequential waves" | Melanoma | An explicit **drug-release** time course (hysteresis) | Data accession |
-| CCD-organoid regrowth (PMC12179298) | Colorectal | Time-course scRNA-seq of **regrowth after chemotherapy** | Accession, year |
-| GSE161298 (Rewind) | Melanoma, WM989 | Pre-existing state | Same system as A and B |
-
----
-
-## 4. Mandatory feasibility gate
-
-| # | Question | Current answer |
+| # | Question | Answer |
 |---|---|---|
-| 1 | At least 3 suitable (Tier 1) studies? | **Unknown, currently 0 verified.** At least 4 promising candidates (GSE150949, GSE145356, the Nat Commun 2026 release study, CCD-organoid) need checking. |
-| 2 | At least 2 cancer types? | Among candidates, yes (melanoma, NSCLC, colorectal, breast). Among verified datasets, **none**. |
-| 3 | At least 1 dataset with usable lineage information? | **Probably yes** (GSE253739, GSE279162, GSE150949), pending a file check. |
-| 4 | Enough withdrawal information? | **Not established.** This is the main risk. |
-| 5 | Independent studies for cross-study validation? | **Not yet.** A and B are **not independent**. Independence requires a non-WM989 dataset, such as PC9 or colorectal. |
-| 6 | Can studies be harmonized without invalid comparisons? | Only at the signature, pathway or effect-size level, and only within matching designs. Pooling expression spaces would not be valid. |
-| 7 | Is the contribution still distinct from the literature? | Narrowly, yes: as an evidence-graded *method* (see the novelty assessment, rating 4/10). |
+| 1 | At least 3 suitable studies? | **Yes, narrowly.** Oliveira 2025 (Tier 3), GSE145356 (Tier 2), GSE279162 (Tier 1, two arms). |
+| 2 | At least 2 cancer types? | **Yes.** Colorectal (organoid, PDX) and melanoma (cell line). |
+| 3 | At least 1 dataset with usable lineage information? | **Yes.** Oliveira 2025 (per-cell), GSE253739 and GSE279162. |
+| 4 | Enough withdrawal information? | **Yes** for the 3 studies above. Durations are documented: 2–3 weeks (organoids), about 4–6 weeks (PDX), 2 weeks (WM989). |
+| 5 | Independent studies for cross-study validation? | **Partly.** The three studies come from independent labs and models, but use **different drugs**. Only directional and pathway-level comparison is defensible. There is no same-drug, same-model replication. GSE253739 and GSE279162 are **not** independent of each other. |
+| 6 | Harmonizable without invalid comparisons? | **Yes, at the effect-size and pathway level only.** No shared expression space; bulk and single-cell kept separate; within-batch contrasts only for GSE145356. |
+| 7 | Contribution still distinct? | **Narrowly.** Oliveira 2025 already separates clonal selection from plasticity in its own data. The remaining contribution is a uniform, evidence-graded, replicate-aware re-analysis across independent designs. See the novelty assessment. |
 
-**Gate outcome:** several answers are "no" or "unknown". Under the prompt's own rules, the project **must be narrowed**, and it **cannot proceed to large downloads** until GEO access confirms the designs.
+**Gate outcome: PROCEED, with a narrowed scope and the explicit caveats above.**
 
 ---
 
-## 5. Recommended research design
+## 4. Revised recommended design
 
-**Primary question (narrowed):**
-> In barcoded single-cell melanoma data, how much of the post-treatment change in cell-state composition comes from clonal selection versus within-lineage state change? And which treatment-associated programs remain after a documented drug-free interval, where such an interval exists?
+> **Note:** this updates the plan you approved earlier, which was built on the snippet-based draft. That draft centred the work on the melanoma clonal-selection question because no withdrawal data had been verified. The verified data now support a better design, centred on the colorectal organoid study.
 
-**Primary analysis.** Clonal selection versus within-lineage state decomposition on GSE253739. This needs only barcodes and treatment conditions, not withdrawal. Use GSE279162 as a *same-system robustness check*, explicitly **not** as independent replication.
+**Primary question:**
+> For treatment-associated transcriptional programs, how much signal remains after a documented drug-free interval? And, where lineage data exist, is the post-treatment composition shift explained by clonal selection or by within-lineage state change?
 
-**Secondary analysis.** Persistence and reversibility (with persistence ratios, replicate-level bootstrap and the E0–E5 scale), applied **only** to datasets whose drug-free interval is verified in GEO. The first candidates to check are GSE150949, GSE145356, the Nat Commun 2026 release study and the CCD-organoid regrowth study.
+| Role | Dataset | Analysis | Maximum evidence level |
+|---|---|---|---|
+| **Primary** | Oliveira 2025 (CRC organoids) | Parental → under drug → post-holiday: persistence and reversibility per program; clonal-selection vs within-lineage decomposition using per-cell barcodes; scATAC as supporting evidence | E2, with E5-type lineage support (n = 1, so not E3) |
+| **Primary (replicated)** | GSE145356 (CRC PDX, bulk) | Within-batch DTP-vs-vehicle and regrowth-vs-vehicle effects with replicate-aware statistics (DESeq2-style) and bootstrap CIs; compare signatures *across* batches only at the gene-set and direction level | E3 |
+| **Secondary** | GSE279162 (melanoma) | Baseline vs post-withdrawal for cisplatin and doxorubicin, descriptive; clonal selection from gDNA replicates | E2 (exploratory) |
+| **Secondary** | GSE253739 (melanoma) | Clonal selection and within-lineage change across sequential treatment; cisplatin → cisplatin second exposure (clone-level) | lineage evidence only |
+| **Cross-study** | All of the above | Directional and pathway agreement of "persistent" programs; explicitly descriptive (n = 3 independent studies, different drugs) | E4 only for programs persistent in two or more *independent* studies |
 
-**Exclude for now:**
-- Rechallenge analysis: no verified same-drug rechallenge after washout.
-- Dataset C: unverified.
-- Any multi-cancer "memory" conclusion.
-- Any claim of epigenetic memory, except possibly from Marsolier 2022 if its single-cell data are available.
+**Excluded:**
+- Rechallenge transcriptomics: no dataset has RNA after a same-drug rechallenge. Rechallenge outcomes are reported only as the published phenotypes (Rehman) or clone abundance (GSE253739).
+- Any pooled expression space.
+- Any universal or clinical claims.
+- Any "epigenetic memory" claim beyond what Oliveira's scATAC directly shows.
 
-## 6. Main risks
+---
 
-1. **No public single-cell dataset has a verified drug-free interval with time-matched controls.** If confirmed, the persistence arm collapses and only the clonal-selection arm remains.
-2. **Non-independence:** most barcoded melanoma data come from one lineage of WM989 studies.
-3. **Barcode files may not be deposited,** or may not be linked per cell.
-4. **Lack of replicates:** many cell-line scRNA-seq experiments have n = 1 per condition. Their differential expression results would be exploratory only.
-5. **Novelty overlap** with the 2026 cellular-memory review (Ref. 1).
+## 5. Main risks
 
-## 7. Next steps that need your input
+1. **n = 1 per condition** in all the single-cell data. Persistence calls there are exploratory, and only the bulk PDX data support E3.
+2. **Batch confounding** in GSE145356.
+3. **The 37.4 GB organoid archive** must be downloaded in full to reach the Seurat objects. That needs disk space and time, and the session's disk allowance may not hold it. Seurat objects (`.rds`) also need R or a conversion step to use in Python.
+4. **Different drugs across studies,** so cross-study agreement can only be about shared stress or persistence programs, not drug-specific mechanisms.
+5. **Novelty overlap** with Oliveira 2025 and the 2026 cellular-memory review.
 
-1. **Allow the network hosts** listed in §0 so GEO sample tables and file lists can be checked. This takes about 1 hour of work and downloads only small metadata files.
-2. **Check the Dataset C DOI.**
-3. **Approve or adjust** the narrowed question in §5.
+---
 
-No large data have been downloaded, and nothing beyond these reports has been built.
+## 6. Download plan (needs your approval)
+
+| Item | Size | Needed for |
+|---|---|---|
+| GSE145356 HTSeq counts | under 5 MB | Primary replicated analysis |
+| GSE279162 10x matrices | about 100–300 MB (to measure) | Secondary |
+| GSE253739 10x matrices | about 200–400 MB (to measure) | Secondary |
+| figshare `FeatureReference_filtered.csv` (cell-to-clone) | 36 MB | GSE253739 lineage |
+| Science Data Bank barcode output (GSE279162) | unknown | GSE279162 lineage |
+| **Zenodo 11058999** | **37.4 GB** | Primary organoid analysis |
+
+**Recommendation:** start with everything except the Zenodo archive (well under 1 GB in total). Build and test the pipeline on GSE145356 first, because it is the only replicated dataset. Handle the 37 GB organoid archive as a separate, deliberate step, after checking disk space or running it on your own machine.

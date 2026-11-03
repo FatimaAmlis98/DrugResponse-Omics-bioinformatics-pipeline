@@ -14,4 +14,10 @@ A reproducible computational study of whether public longitudinal cancer dataset
 - [Dataset feasibility report](reports/data_audit/dataset_feasibility_report.md)
 - [Dataset manifest](reports/data_audit/dataset_manifest.csv)
 
-All findings so far are **preliminary**. They come from web-search snippets, because direct access to GEO, PubMed and Zenodo was blocked in the build environment. Each entry carries a `verification_status`.
+The audit was verified against the GEO sample metadata (`reports/data_audit/geo_sample_tables/`), the papers' full-text methods, Zenodo, figshare and Crossref. Each entry carries a `verification_status`.
+
+To rebuild the GEO metadata tables:
+
+```bash
+python scripts/audit_geo_metadata.py GSE253739 GSE279162 GSE145356
+```

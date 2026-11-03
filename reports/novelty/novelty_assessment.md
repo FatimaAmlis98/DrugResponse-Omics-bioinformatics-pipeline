@@ -1,91 +1,97 @@
 # Novelty Assessment: Drug Memory Atlas
 
-**Status:** PRELIMINARY, Phase 1 (Parts 1–2 of the master prompt)
+**Status:** Phase 1 (revision 2: references verified through Crossref, key papers read in full text)
 **Date:** 2026-11-03
-**Companion file:** `literature_matrix.csv`
+**Companion file:** `literature_matrix.csv` (23 entries, each with a `verification_status`)
 
 ---
 
-## 0. How this assessment was done, and its limits
+## 0. Method and limits
 
-This cloud session could **not** reach PubMed, PMC, Europe PMC, GEO, Zenodo, bioRxiv, doi.org or any journal site directly (the network policy blocks them). All evidence comes from **web-search result snippets**. In practice this means:
-
-- No full text was read. Statements about a paper's content come from abstracts or snippets.
-- Each row of `literature_matrix.csv` has a `verification_status` column. Treat anything marked `PARTIAL` or `NOT VERIFIED` as a lead, not a fact.
-- Two of the four starting references could not be confirmed at all (see §2). Do not cite them until they are resolved.
-- The search was targeted, not systematic. A proper review would run documented PubMed, Europe PMC and bioRxiv queries with counts and screening. That should be redone once network access is granted.
-
----
+- **Starting references:** all four were confirmed through Crossref (title, journal, date, authors).
+- **Full text read** (methods and data availability): Schaff 2024, Schaff 2026, Oliveira 2025 and Rehman 2021.
+- **Refs 1 and 3:** the abstract, outline and table captions were read from the journal pages, enough to check the key novelty question. The full body text has not been read line by line.
+- **Refs 2 and 4:** abstract level only.
+- **Search scope:** targeted, not a systematic review. Before submission, a documented PubMed and Europe PMC search (queries, dates, hit counts, screening) should replace it.
 
 ## 1. Research question
 
 > How can we distinguish a persistent treatment-associated cellular state from temporary stress responses and from changes in clonal composition, using heterogeneous public longitudinal datasets?
 
-## 2. Status of the four starting references
+## 2. Starting references (verified)
 
-| # | DOI | Status |
+| # | Reference | Status |
 |---|---|---|
-| 1 | 10.3389/fphar.2026.1966584 | **Partly confirmed.** The title and a summary appear on a third-party aggregator; the journal page was not reached. |
-| 2 | 10.3389/fonc.2026.1771061 | **Confirmed** (Frontiers URL and PMC13167582 appeared in search results). |
-| 3 | 10.1038/s41698-026-01717-2 | **Not found** in two searches. It may be very recent or mis-cited. Do not cite yet. |
-| 4 | 10.1038/s41568-024-00737-z | **Not checked** in this session. |
+| 1 | Shi, Jiang, Yan. *Cellular memory after cancer therapy: persistence after drug withdrawal, maintenance across cell divisions, and responses to rechallenge.* Front Pharmacol, 2026-10-05. 10.3389/fphar.2026.1966584 | Verified; abstract, outline and tables read |
+| 2 | Lopez-Gonzalez et al. *DTP cells in cancer: a scoping review…* Front Oncol, 2026-04-29. 10.3389/fonc.2026.1771061 | Verified; full text not read |
+| 3 | Mfonfu et al. *Decoding drug-tolerant persister states in cancer: insights from single-cell, spatial, and computational approaches.* npj Precis Oncol, 2026-09-22 (accelerated article preview). 10.1038/s41698-026-01717-2 | Verified; abstract read |
+| 4 | Russo et al. *Cancer DTP cells: from biological questions to clinical opportunities.* Nat Rev Cancer, 2024-09-02. 10.1038/s41568-024-00737-z | Verified; full text not read |
 
-## 3. Closest existing work and what it already does
+## 3. Closest existing work
 
-**A. Conceptual frameworks (reviews).**
-- Ref. 1 (Frontiers in Pharmacology, 2026) reportedly *defines* "post-treatment cellular memory" as a state still detectable after adequate washout that shapes later response. It also organizes the literature by **measured post-withdrawal outcomes** rather than by markers.
-- **This is almost exactly the project's conceptual framing.** The idea of separating persistence, reversibility and rechallenge is therefore *not* new.
-- Ref. 2 (scoping review, 2026) documents inconsistent DTP definitions and notes that DTPs are usually defined by recovery after the drug is stopped.
+**A. Conceptual framing: already published.**
+- Ref. 1 reportedly defines post-treatment cellular memory by persistence after washout, maintenance across divisions, and response to rechallenge. It also organizes evidence by measured post-withdrawal outcomes.
+- Its Table 1 gives operational definitions, separating acute stress, DTP state, post-treatment memory, stable non-genetic resistance and genetic resistance.
+- Its Table 2 compares studies across the treatment, withdrawal, division-linked maintenance and rechallenge dimensions.
+- That *is* the project's three-part framing. **The concept is not novel.**
+- However, the review states explicitly that its comparison table *"is not a validated score, hierarchy, systematic review, or exhaustive evidence synthesis"*, and that the three dimensions *"indicate different strengths of support rather than mandatory diagnostic criteria."* **It does not re-analyse data or quantify persistence.** This is the space a data-driven, evidence-graded re-analysis would occupy.
+- **Ref. 3** (2026) reviews experimental and computational strategies (PDX, CRISPR screens, single-cell, spatial, multi-omic and AI) for DTP states and minimal residual disease, focused on tyrosine kinase inhibitors. From its abstract, it does not propose a persistence-grading framework.
 
-**B. Separating clonal selection from within-lineage state change (barcode + scRNA-seq).**
-- Schaff et al. 2024 (Cell Systems; GSE253739), Schaff et al. 2026 (Cell Genomics; GSE279162), Harmange et al. 2023 (Nat Commun, "Disrupting cellular memory"), Oren et al. 2021 (Nature; Watermelon), Chang et al. 2022 (Cancer Discovery), the glioblastoma lineage study (Genome Biology 2020), MeRLin (Mol Cancer 2026) and CAPTURE (Cell Discovery 2022).
-- Each of these already separates **pre-existing clonal selection** from **induced or adaptive states** *within its own system*.
-- Harmange et al. specifically measure heritable ("memory") transcriptional states across cell divisions.
+**B. Clonal selection vs plasticity with drug release, in one dataset: already published.**
+- **Oliveira et al. 2025** (Cancer Research; the "Dataset C" study) used colorectal organoids with per-cell lineage barcodes and single-cell multiomics, followed *the same lineages* under drug and after drug release, and concluded:
+  - targeted-drug resistance is pre-existing and heritable (clonal selection with an epigenetic memory);
+  - chemotherapy resistance reflects transient plasticity.
+- This is the closest single study to the project's central question.
 
-**C. Reversibility after the drug is removed.**
-- The 2026 Nature Communications "sequential transcriptional waves" study reports a hysteretic path: cells return to a sensitive state by a different route after release.
-- Oren et al. report rapid resensitization after drug removal. Rehman et al. 2021 (Cell) show a reversible diapause-like DTP state in colorectal cancer.
+**C. Barcoded clonal fate and heritable states: melanoma (one lab family).**
+- Schaff 2024 and Schaff 2026 (WM989), Harmange 2023 ("Disrupting cellular memory", scMemorySeq) and Rewind (2021) show that pre-existing, heritable clone states predict resistance across treatments.
 
-## 4. What these studies do not establish (the candidate gap)
+**D. Reversibility of the persister state.**
+- Rehman 2021 (CRC PDX: a reversible, diapause-like DTP state; regrowth tumours stay sensitive on rechallenge).
+- Oren 2021 (resensitization after drug removal, PC9).
+- Su et al. 2026 (Nat Commun: hysteretic return after drug release).
 
-Based on the snippets, I found **no** published work that:
+## 4. What these studies do not establish (the remaining gap)
 
-1. Applies one **pre-registered, operational evidence scale** (for example E0–E5) to persistence claims **across several independent studies**.
-2. Requires **time-matched untreated controls** and **replicate-aware (pseudobulk) statistics** before calling a state "persistent", and reports a persistence ratio with replicate-level bootstrap confidence intervals.
-3. Re-analyses existing barcode datasets to **split** a post-treatment shift into its clonal-composition part and its within-lineage part with the same method in every study.
-4. Checks cross-study reproducibility while explicitly accounting for **non-independence** between datasets (shared lab, shared cell line).
+From the verified sources, each study answers the question **within its own system, with its own definitions and statistics**. None of the papers read:
 
-**Caution:** absence from search snippets is not proof of absence. Ref. 3 (unverified, "single-cell, spatial and computational approaches") may cover parts of points 2–3.
+1. applies **one operational, pre-specified evidence scale** (E0–E5) to persistence claims across independent studies;
+2. reports **persistence and reversibility as effect sizes with uncertainty**, with a clear statement of which contrasts are estimable given the design (for example, GSE279162 has no on-treatment sample for its withdrawal arms);
+3. **separates replicate-supported evidence** (bulk PDX, n = 3) from n = 1 single-cell evidence when making persistence calls;
+4. checks whether **"persistent" programs agree in direction across independent models** (CRC organoid, CRC PDX, melanoma line) while declaring non-independence (WM989 studies).
+
+**Checked:** Ref. 1 explicitly disclaims being a validated score or evidence synthesis. Ref. 3's abstract describes a methods review, not a framework. Neither re-analyses public data quantitatively. A full line-by-line read of both is still advised before writing the manuscript introduction.
 
 ## 5. Potential contribution
 
-At most, the contribution would be **methodological**:
+A **methodological and evidence-synthesis contribution**:
+- a transparent, tested framework that turns the criteria of Ref. 1 into quantitative calls;
+- applied to the three verified public datasets with withdrawal arms;
+- reporting where the public evidence is strong, weak or absent.
 
-- An open, tested framework (an evidence scale plus a reproducible pipeline) that turns the conceptual criteria of Ref. 1 into quantitative, uncertainty-aware calls.
-- Applying it to a small number of well-designed public datasets.
+A useful secondary output is the **audit itself**. Among 10 well-known longitudinal datasets, only 3 have a verified drug-free interval, and only 1 has biological replicates for that contrast. That is a finding about the state of public evidence.
 
-It is **not** a new biological discovery, **not** a new atlas of "drug memory", and **not** a new barcoding method.
+It is not new biology, not a new barcoding method, and not a pan-cancer "drug memory atlas".
 
 ## 6. Areas of substantial overlap
 
-- **Conceptual framing:** strong overlap with Ref. 1 and Ref. 2.
-- **Clonal selection vs state:** strong overlap with the Shaffer and Raj lab melanoma work (WM989), Oren 2021 and Chang 2022.
-- **Reversibility and hysteresis:** overlap with the 2026 Nat Commun study.
-- **A dashboard or atlas** is not, by itself, a scientific contribution.
+- Conceptual framework: Ref. 1 and Ref. 2.
+- Clonal selection vs plasticity with drug release: **Oliveira 2025**. Re-analysing its data must be presented as independent re-analysis and extension, not discovery.
+- Heritable pre-existing states: the Shaffer lab melanoma studies.
 
 ## 7. Remaining uncertainties
 
-- The content of Ref. 1 and whether it already proposes quantitative criteria.
-- Whether Ref. 3 exists and whether it already offers a computational persistence framework.
-- Whether **any** public single-cell dataset contains a verified drug-free interval with a time-matched untreated control. This is the critical uncertainty; see the feasibility report.
+- The full body text of Refs 1–4 (abstract and table level checked for Refs 1 and 3).
+- Whether Oliveira's processed objects support replicate-level analysis (likely n = 1 per stage).
+- Whether a reviewer would regard three studies with different drugs as enough for a cross-study claim. This is likely only enough for a descriptive comparison.
 
-## 8. Novelty rating: **4 / 10 (provisional)**
+## 8. Novelty rating: **4 / 10**
 
-**Justification:** the biology and the conceptual framing are well covered, and several lineage-tracing studies already separate selection from state within their own systems. The remaining room is a rigorous, cross-study, evidence-graded *method*. That room is narrow but real. Two things could still lower the score: Ref. 3 turning out to be such a framework, or the data being too thin to apply one. The score could rise to about 6 if three or more independent datasets with verified withdrawal arms exist.
+The concept is published (Ref. 1). The single most relevant analysis has been done within one dataset (Oliveira 2025). What remains is narrow but real: a uniform, uncertainty-aware, evidence-graded re-analysis across independent designs, plus a quantified audit of what public data can and cannot support. Refs 1 and 3 were checked and do not provide such a framework, which supports the narrow gap. It would rise slightly if more replicated withdrawal datasets are found.
 
-## 9. Recommendation: **NARROW, then decide**
+## 9. Recommendation: **PROCEED, NARROWED**
 
-- Reframe the project from a "Drug Memory Atlas" to **"An evidence-graded framework for persistence, reversibility and clonal selection in public longitudinal cancer data"**.
-- Make the contribution the method, and treat each dataset as a transparent case study.
-- **Do not proceed** to large downloads until direct GEO access confirms which datasets actually contain a drug-free interval (see `../data_audit/dataset_feasibility_report.md`).
-- If fewer than two independent datasets with verified withdrawal arms exist, change the question to **clonal selection vs within-lineage state change in barcoded melanoma data** and drop the persistence and rechallenge claims.
+- **Frame the work as:** *"How much of the evidence for persistent post-treatment cell states in public data survives a uniform, replicate-aware, evidence-graded re-analysis?"*
+- **Build on Ref. 1** explicitly: implement its three dimensions as quantitative, pre-specified rules. Cite it as the conceptual source, not as something we improve on.
+- Present the re-analysis of Oliveira 2025 as an independent re-analysis and extension.
+- **Follow the analysis plan** in `../data_audit/dataset_feasibility_report.md` §4.
