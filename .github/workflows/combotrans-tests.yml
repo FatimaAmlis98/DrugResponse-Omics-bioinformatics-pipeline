@@ -1,0 +1,41 @@
+name: ComboTrans tests
+on:
+  push:
+    paths: ["combo-trans/**", ".github/workflows/combotrans-*.yml"]
+  pull_request:
+    paths: ["combo-trans/**", ".github/workflows/combotrans-*.yml"]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: combo-trans
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[api,dashboard,dev]"
+      - name: Unit, integration, scientific-validation and regression tests
+        run: pytest -q --cov=combotrans --cov-report=term
+  docker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: combo-trans
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t combotrans:ci .
+      - name: Smoke-test API in container
+        run: |
+          docker run -d --name ct -p 8000:8000 combotrans:ci
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/v1/health && break; sleep 2; done
+          curl -sf -X POST localhost:8000/api/v1/analysis/translational \
+            -H 'content-type: application/json' \
+            -d '{"combination":"DEMO-11+DEMO-12","source":"demo","n_resamples":0}' | grep -q promising_but_incomplete_evidence
+          docker logs ct
