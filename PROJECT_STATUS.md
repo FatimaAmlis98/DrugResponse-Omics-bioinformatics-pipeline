@@ -36,24 +36,29 @@
 
 ### Results so far (cross-study snapshot)
 
-| Study | Design | Persistence after drug-free interval | Selection vs within-lineage | Max evidence |
+| Study | Design | Persistence after drug-free interval (projection) | Selection vs within-lineage | Max evidence |
 |---|---|---|---|---|
-| GSE145356, CRC PDX (bulk, n = 3) | CPT-11 on drug → regrowth | Projection 0.14 (CI 0.01–0.29; robust 0.06–0.18); 179 of 3,889 genes still significant | n/a (no lineage) | E3 (batch caveat) |
-| Oliveira 2025, CRC organoid (n = 1/stage) | Parental → on drug → 2-week holiday | Trametinib 0.42, MK-2206 0.41, KU 0.15, capivasertib ~0 | Selection ≤ 0.04 despite strong clonal selection | E2 |
-| GSE279162, melanoma WM989 (n = 1/arm) | Untreated → cisplatin/doxorubicin + 2-week holiday | Shift 7–10 vs noise 2.0 (no on-drug sample, so no projection) | Selection 0.27 (cisplatin), 0.01 (doxorubicin) | E2 |
+| GSE145356, CRC PDX (bulk, n = 3) | CPT-11 on drug → regrowth | 0.14 (CI 0.01–0.29; robust 0.06–0.18); 179 of 3,889 genes still significant | n/a | E3 (batch caveat) |
+| Oliveira, MSS organoid, Exp 1 (2-week holiday) | 4 targeted inhibitors | Trametinib 0.42, MK-2206 0.41, KU 0.15, capivasertib ~0 | Selection ≤ 0.04 despite strong clonal selection (trametinib) | E2 |
+| Oliveira, MSI organoid, Exp 2 (3 weeks drug-free) | ERKi, oxaliplatin | ERKi 0.82–0.89; oxaliplatin 0.13 | Uninformative (~10 clones) | E2 |
+| Oliveira, MSS organoid, Exp 2 | ERKi, oxaliplatin | ERKi 0.24–0.45; oxaliplatin 0.50–0.94 | Uninformative (3–16 clones) | E2 |
+| GSE279162, melanoma (n = 1/arm) | Cisplatin/doxorubicin + 2-week holiday | Shift 7–10 vs noise 2.0 (no on-drug sample) | Selection 0.27 (cisplatin), 0.01 (doxorubicin) | E2 |
+| Pathways (Hallmark) | PDX + organoids | **E4:** TNF-α/NF-κB and EMT persistently down in both CRC models (different drugs); up in melanoma | | E4 (2 pathways) |
 
-**Emerging pattern (descriptive, not yet E4):**
-1. Post-treatment states range from fully reversed to about 40% persistent. This depends on the drug, not only the model.
-2. In both lineage-traced systems, strong changes in clonal composition coexist with expression shifts that are mostly within-lineage.
+**Pattern so far (descriptive):**
+1. Expression persistence after withdrawal ranges from about 0 to about 0.9. It is **drug- and model-specific**; there is no chemo vs targeted rule (oxaliplatin: 0.13 in MSI, 0.50–0.94 in MSS).
+2. Where clone complexity allows the decomposition (melanoma; MSS Exp 1), strong clonal selection coexists with expression shifts that are mostly within-lineage.
+3. Only 2 pathways meet E4, both down-regulated in CRC. Melanoma goes the other way.
 
 ## Next recommended action
-1. Finish exporting organoid MSS batch 2 and MSI (oxaliplatin and ERK inhibitor, 3 weeks drug-free), then run the same analysis.
-2. Sensitivity analyses:
+1. **Sensitivity analyses:**
    - organoid responsive-gene threshold
-   - leaving out the dominant clone (GSE279162, organoids)
-3. Pathway analysis (GSEApy, MSigDB Hallmark) of persistent vs reversed programs; check for shared programs across studies (E4 assessment).
-4. GSE253739: lineage dynamics under sequential treatment, including cisplatin → cisplatin.
-5. Figures, then the Streamlit app, then the manuscript framework.
+   - leaving out the dominant clone (melanoma, MSS Exp 1)
+   - QC and depth parameters
+2. **GSE253739:** lineage dynamics under sequential treatment, including the cisplatin → cisplatin second exposure.
+3. **Figures** (Part 11): design and evidence landscape, persistence by study, decomposition, pathway E-levels.
+4. **Streamlit app** reading only the result files.
+5. **Manuscript framework** (Part 14).
 
 ## Outstanding issues
 - Single-cell datasets have n = 1 per condition, so evidence there is exploratory.
