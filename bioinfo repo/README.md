@@ -5,7 +5,7 @@ An open, provenance-tracked Python workflow for breast cancer drug-response asso
 > **Project status (2026-11-03): Phases 0–1 complete, Phase 2 blocked.**
 > The data hosts are blocked by the current execution environment's network policy, so **no analysis has been run on real data and this repository contains no scientific results yet.** See [`results/reports/data_feasibility_report.md`](results/reports/data_feasibility_report.md).
 
-## Research focus (provisional, pending approval)
+## Research focus (approved 2026-11-03)
 The literature review ([`docs/literature_review.md`](docs/literature_review.md)) found that gene-level drug-response biomarker discovery and replication in breast cancer cell lines has already been done (e.g. Safikhani 2017). The proposed contribution is therefore a **pre-registered comparison of gene-level vs pathway-level reproducibility** with explicit handling of shared cell lines, plus a regimen-aware clinical transport analysis. See [`docs/research_gap_assessment.md`](docs/research_gap_assessment.md) and [`docs/final_research_protocol.md`](docs/final_research_protocol.md).
 
 ## Data sources

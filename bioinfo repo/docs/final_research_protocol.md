@@ -99,3 +99,4 @@ Python 3.11, versions in `requirements-lock.txt`, seed `20261103`.
 | Date | Change | Reason | Post hoc? |
 |---|---|---|---|
 | 2026-11-03 | Draft created | n/a | n/a |
+| 2026-11-03 | Research question reframed to gene- vs pathway-level reproducibility (H1 primary); approved by the project owner | Phase 1 found gene-level discovery/replication already published | No (before any data) |

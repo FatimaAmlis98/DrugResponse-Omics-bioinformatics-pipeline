@@ -43,4 +43,4 @@ The refined working title (provisional, to be revisited once results exist):
 
 > *Gene- versus pathway-level reproducibility of breast cancer drug-response associations across pharmacogenomic screens and neoadjuvant cohorts: an open, provenance-tracked framework*
 
-This changes the research question. **User approval is required** before the reframing is adopted (Part 7 of the project brief).
+This changes the research question. **Approved by the project owner on 2026-11-03** (Part 7 of the project brief). Drug and dataset selection still requires approval after the Phase 2 audit.
