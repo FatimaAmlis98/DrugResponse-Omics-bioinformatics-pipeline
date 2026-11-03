@@ -4,6 +4,7 @@
     drugresponse-omics manifest
     drugresponse-omics audit
     drugresponse-omics preprocess
+    drugresponse-omics discover
 
 Later phases (discover, validate, report) are added as they are implemented.
 """
@@ -37,6 +38,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("manifest", help="Print the data manifest")
     sub.add_parser("audit", help="Run the Phase 2 feasibility audit")
     sub.add_parser("preprocess", help="Phase 3: harmonised expression/response inputs + QC")
+    sub.add_parser("discover", help="Phase 4: biomarker discovery and signature lock")
     return p
 
 
@@ -71,6 +73,11 @@ def main(argv: list[str] | None = None) -> int:
         except FileNotFoundError as exc:
             logger.error("Preprocessing cannot run: %s", exc)
             return 3
+        return 0
+    if args.command == "discover":
+        from .biomarker_discovery import run_discovery
+
+        run_discovery(cfg)
         return 0
     return 1
 
