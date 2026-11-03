@@ -4,7 +4,7 @@
 
 An open, provenance-tracked and pre-registered Python workflow for breast cancer drug-response association analysis. It covers discovery in GDSC2, cross-screen replication in CTRP v2, a gene- versus pathway-level reproducibility test, and fixed-signature transport to neoadjuvant clinical cohorts.
 
-> **Status (2026-11-03):** analysis phases 0–8 complete; workflow, tests and CI in place. Version 0.1.0.dev0, research software. Results below come from `results/reports/pipeline_summary.md`, which is generated from the result tables.
+> **Status (2026-11-03):** all phases (0–12) complete: analysis, workflow, tests, CI and a manuscript **draft** (`manuscript/`, not submitted). Version 0.1.0.dev0, research software. Results below come from `results/reports/pipeline_summary.md`, which is generated from the result tables.
 
 ## Research question and headline results
 The literature review (`docs/literature_review.md`, 40 records) found that gene-level drug-response biomarkers and their cross-screen replication have already been studied in breast cancer (e.g. Safikhani et al. 2017). This project therefore tests a narrower, pre-registered question: **are pathway-level associations more reproducible across screens than gene-level associations?** It also asks whether cell-line signatures carry over to patients. See `docs/research_gap_assessment.md` and `docs/final_research_protocol.md`.
