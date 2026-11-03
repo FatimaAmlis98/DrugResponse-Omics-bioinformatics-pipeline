@@ -1,0 +1,28 @@
+# Data (never commit raw or large data)
+data/raw/
+data/interim/
+data/processed/
+*.h5ad
+*.h5
+*.mtx
+*.mtx.gz
+*.tar
+*.tar.gz
+*.fastq*
+*.bam
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.snakemake/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
