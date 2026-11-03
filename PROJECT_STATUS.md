@@ -8,7 +8,8 @@
 - **Phase 2 (preliminary):** dataset manifest and feasibility report.
 
 ## Current phase
-**Waiting for user approval** at the Part 3 feasibility gate.
+User **approved the narrowed research question** (feasibility report §5) on 2026-11-03.
+Waiting for network access to GEO, Zenodo, Europe PMC and doi.org to verify dataset designs. No large downloads until then.
 
 ## Files created
 - `reports/novelty/novelty_assessment.md`
@@ -29,4 +30,4 @@ None yet. No code has been written.
 ## Next recommended action
 1. Allow `ncbi.nlm.nih.gov`, `ebi.ac.uk`, `zenodo.org` and `doi.org` in the environment's network settings.
 2. Re-run the audit against the real GEO sample tables (metadata only, small files).
-3. Decide on the narrowed research question (feasibility report §5).
+3. ~~Decide on the narrowed research question~~ Done: approved.
