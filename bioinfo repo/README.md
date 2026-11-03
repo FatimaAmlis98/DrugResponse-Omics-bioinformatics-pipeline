@@ -2,7 +2,7 @@
 
 An open, provenance-tracked Python workflow for breast cancer drug-response association analysis. It covers cross-screen replication (GDSC2 → CTRP v2) and fixed-signature transport to neoadjuvant clinical cohorts (GEO).
 
-> **Project status (2026-11-03): Phases 0–1 complete; Phase 2 interim (GDSC2 + GEO audited; expression and CTRP pending).**
+> **Project status (2026-11-03): Phases 0–2 complete (feasibility audit PASSED); awaiting approval to start Phase 3.**
 > No association analysis has been run yet. See [`results/reports/data_feasibility_report.md`](results/reports/data_feasibility_report.md).
 
 ## Research focus (approved 2026-11-03)
@@ -13,8 +13,8 @@ The literature review ([`docs/literature_review.md`](docs/literature_review.md))
 | Role | Resource |
 |---|---|
 | Discovery response | GDSC2 release 8.5 |
-| Expression | DepMap / CCLE (release pinned at audit) |
-| Replication response | CTRP v2 (2015) |
+| Expression | Cell Model Passports RNA-seq `rnaseq_all_20250117` |
+| Replication response | CTRP v2 raw replicates (Zenodo 10.5281/zenodo.17981848) |
 | Clinical cohorts | GSE25065, GSE20271 (Affymetrix HG-U133A) |
 
 Raw data are **not** redistributed; see [`data/README.md`](data/README.md) for licences.

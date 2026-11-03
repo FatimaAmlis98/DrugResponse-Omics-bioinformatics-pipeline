@@ -1,98 +1,94 @@
-# Phase 2: dataset acquisition and feasibility audit (interim)
+# Phase 2: dataset acquisition and feasibility audit
 
-**Date:** 2026-11-03 (second pass, after the network allowlist change).
-**Status: PARTIAL.** GDSC2, Cell Model Passports metadata and both GEO cohorts were acquired and audited. Expression and CTRP are not yet acquired, so **the go/no-go cannot be completed.**
+**Date:** 2026-11-03. **Status: PASSED.** All feasibility targets are met for both approved drugs. One open decision remains on anthracycline replication (§5).
 
-Every number below comes from `scripts/preliminary_audit.py`, which reads files registered (with SHA256) in `data/manifest.csv`. Tables:
-- `results/tables/gdsc2_drug_coverage_preliminary.csv`
-- `results/tables/clinical_cohort_summary.csv`
-- `results/tables/clinical_crosstabs.csv`
+Every number below comes from `drugresponse-omics audit` (`src/drugresponse_omics/audit.py`), which reads only files registered with SHA256 in `data/manifest.csv`. Output tables are in `results/tables/`:
+- `dataset_summary.csv`
+- `drug_coverage.csv`
+- `cell_line_overlap.csv`
+- `cell_line_mapping.csv`
+- `drug_mapping.csv`
+- `clinical_cohort_summary.csv`
+- `expression_sources.csv`
 
-The attempt log is `results/reports/acquisition_attempts.csv`.
+`clinical_crosstabs.csv` and `gdsc2_drug_coverage_preliminary.csv`, which also covers the alternative drugs, come from `scripts/preliminary_audit.py`.
 
-## 1. Acquisition status
+## 1. Data acquired
 
-| Dataset | Status |
-|---|---|
-| GDSC2 r8.5 fitted dose-response (21.3 MB), compounds, cell-line details | ✅ acquired |
-| Cell Model Passports model list, gene identifiers | ✅ acquired |
-| GSE25065, GSE20271 series matrices; GPL96 annotation | ✅ acquired (GPL96 URL corrected: `GPLnnn/`, not `GPL96nnn/`) |
-| Cell Model Passports RNA-seq `rnaseq_all_20250117.zip` (1,097,983,591 bytes) | ⏸ **needs approval** (above the 1 GB threshold) |
-| DepMap | ❌ depmap.org serves an interactive bot-verification page to scripted clients. Not circumvented. Replaced by Cell Model Passports RNA-seq (see §4) |
-| CTRP v2 | ❌ `ctd2-data.nci.nih.gov` now answers HTTP 301 → `https://studycatalog.cancer.gov` (root), which the proxy blocks. The archive may have been retired or moved |
+| Dataset | File | Size | Integrity |
+|---|---|---|---|
+| GDSC2 r8.5 | `GDSC2_fitted_dose_response_27Oct23.xlsx`, compounds, cell-line details | 21.3 MB | SHA256 |
+| Cell Model Passports | `model_list_latest`, `gene_identifiers_latest`, **`rnaseq_all_20250117.zip`** (approved large download) | 1.10 GB | SHA256 |
+| CTRP v2 | **Raw replicates** (Zenodo 10.5281/zenodo.17981848; Mattson, Chen & Ideker; CC BY 4.0) | 824 MB | SHA256 + published MD5 ✔ |
+| CTRP v2 | ORCESTRA PharmacoSet `CTRPv2.rds` (Zenodo 10.5281/zenodo.3598724; CC BY 4.0), cross-check | 43 MB | SHA256 + published MD5 ✔ |
+| GEO | GSE25065, GSE20271 series matrices; GPL96 annotation | 38 MB | SHA256 |
 
-## 2. GDSC2 drug coverage (breast = GDSC `TCGA_DESC == "BRCA"`)
+Not used:
+- **DepMap**: depmap.org shows a bot-verification page to scripts, and it was not circumvented.
+- **The original CTD² CTRP archive**: its URL now redirects to the root of studycatalog.cancer.gov.
 
-GDSC2 r8.5 contains 242,036 records, 969 cell lines and 295 drug IDs. **51 breast lines; all 51 are in Cell Model Passports** (tissue "Breast", cancer type "Breast Carcinoma"), each with a COSMIC ID, Broad `ACH-` ID and Cellosaurus RRID.
+## 2. Datasets
 
-| Drug | GDSC2 DRUG_ID | Breast lines | …flagged with RNA-seq in CMP | % breast LN_IC50 above max tested conc. | Meets ≥20 target |
+| | GDSC2 r8.5 | CTRP v2 raw replicates | CMP RNA-seq |
+|---|---|---|---|
+| Records | 242,036 fitted curves | 12,470,175 viability points | 2,949,119 rows (breast models only) |
+| Cell lines | 969 | 847 (5 unmapped: ASKA, HCC56, UCH1, "Unknown"; TT ambiguous; none breast) | 72 breast models with RNA-seq (of 82 CMP breast models) |
+| Drugs | 295 IDs | 532 names | 41,148 Ensembl genes (union of sources) |
+| Breast lines | 51 (all in CMP) | 40 (all mapped by exact model name) | 72 |
+| Missing values | LN_IC50 0 %, AUC 0 % | response 0 % | 10.8 % of matrix cells (genes measured by only one sequencing centre; handled in Phase 3) |
+| Duplicates | 0 line–drug pairs | n/a (replicates expected) | one source per model (Broad 68, Sanger 4) |
+
+## 3. Drug coverage (breast lines with response **and** matched expression)
+
+| Drug | Screen | Compound | Lines | Target | Min detectable \|ρ\| (α=.05, 80 %) |
 |---|---|---|---|---|---|
-| **Paclitaxel** | 1080 | 50 | 49 | 42.0 % | ✅ |
-| **Doxorubicin** | none | **0** | – | – | ❌ |
-| Epirubicin | 1511 | 50 | 49 | 42.0 % | ✅ |
-| Docetaxel | 1007 / 1819 | 51 / 38 | 50 / 38 | 66.7 % / 28.9 % | ✅ |
-| Vinorelbine | 2048 | 50 | 49 | 46.0 % | ✅ |
-| Gemcitabine | 1190 | 50 | 49 | 56.0 % | ✅ |
-| Cisplatin | 1005 | 50 | 50 | 94.0 % | ✅ (but almost all extrapolated) |
-| 5-Fluorouracil | 1073 | 51 | 50 | 90.2 % | ✅ (but almost all extrapolated) |
+| Paclitaxel | GDSC2 (DRUG_ID 1080) | same | **49** | ≥20 ✅ | 0.39 |
+| Paclitaxel | CTRP v2 | same | **34** | ≥15 ✅ | 0.47 |
+| Epirubicin | GDSC2 (DRUG_ID 1511) | same | **49** | ≥20 ✅ | 0.39 |
+| Epirubicin | CTRP v2 | **doxorubicin (class proxy)** | **36** | ≥15 ✅ | 0.45 |
 
-No duplicate breast records and no missing LN_IC50 for any listed drug. The "RNA-seq" column counts the CMP metadata flag only; actual expression matching awaits the RNA-seq file.
+The only GDSC2 breast line lost to missing expression is YMB-1-E. All CTRP breast curves have 16 doses with 2 replicates. Doxorubicin is excluded: it has 0 GDSC2 records.
 
-### Finding 1: doxorubicin fails feasibility
-The GDSC compound annotation lists doxorubicin under DRUG_IDs 133 and 1386, but **neither ID has any record in the GDSC2 response table**. Doxorubicin was screened in GDSC1 only. GDSC1 uses a different assay protocol, so mixing it with GDSC2 would confound the design.
+## 4. Cross-screen overlap: replication is **not** independent
 
-**Recommended replacement: epirubicin (DRUG_ID 1511).**
-- Same class (anthracycline, topoisomerase II), 50 breast lines.
-- The two clinical cohorts already mix the two anthracyclines: in GSE20271 the field `preoperative treatment` records FEC (epirubicin) regimens for many patients alongside FAC (doxorubicin).
-- GSE25065 has no field for the specific anthracycline. The retrieved abstract says only "taxane and anthracycline-based", so which anthracycline was given is unknown from the data.
+| Drug | Shared lines | CTRP-only | GDSC2-only |
+|---|---|---|---|
+| Paclitaxel | 29 | 5 (KPL-1, ZR-75-1, HCC202, HCC1806, HMC-1-8) | 20 |
+| Epirubicin / doxorubicin | 30 | 6 (as above + SK-BR-3) | 19 |
 
-### Finding 2: response extrapolation
-For paclitaxel and epirubicin, 42 % of breast LN_IC50 values lie **above the highest tested concentration**; these are model extrapolations. This is a known GDSC property, but it weakens LN_IC50 as a continuous outcome. **Recommendation:** make AUC (bounded to the tested range) **co-primary** with LN_IC50. This is decided now, on QC grounds and before any association is computed, so it is not *post hoc*. Recent harmonisation work (Chen *et al.* 2026, L25) also favours AUC-type metrics for cross-screen comparison.
+Expression for every line comes from the **same** CMP RNA-seq profile in both screens. Replication on shared lines therefore tests agreement between **response assays** (CellTiter-Glo in CTRP vs GDSC2's protocol), not biological independence. The CTRP-only subsets (5–6 lines) are too small for inference; they will be reported descriptively only. The protocol's threshold for a separate CTRP-only analysis was n ≥ 8, and it is not met.
 
-## 3. Clinical cohorts (computed from GEO series matrices)
+## 5. Issues carried into Phase 3
+
+1. **Anthracycline replication is cross-compound (decision needed).** CTRP v2 contains no epirubicin. The options are:
+   - (a) Replicate GDSC2 epirubicin associations against CTRP **doxorubicin**, labelled "within-class, cross-compound replication" everywhere.
+   - (b) Run no anthracycline replication.
+   
+   *Recommendation: (a).* The two drugs share mechanism and clinical use, and the label keeps the claim honest.
+2. **Dose-range overlap.** GDSC2 paclitaxel was screened at 1e-5–0.1 µM (41/50 breast lines) and CTRP at 0.002–66 µM, which overlap over about 1.7 log10 units. Epirubicin (GDSC2 0.001–1 µM) vs doxorubicin (CTRP) overlap over about 2.7 log units. The common-range AUC will rest on few CTRP doses for paclitaxel. Rank-based replication of GDSC2 AUC against CTRP full-range AUC is a pre-specified secondary comparison. *Assumption to verify in Phase 3:* CTRP `dose` is log10 µM. This is consistent with CTRP's known top concentration range but not stated in the file.
+3. **Extrapolated LN_IC50.** 42 % of breast LN_IC50 values exceed the highest tested concentration for both drugs. AUC is co-primary (approved).
+4. **Gene coverage differs by sequencing centre** (Broad 36,449 vs Sanger 41,144 genes). Phase 3 keeps genes measured in all included models. A sensitivity analysis drops the 4 Sanger-only models.
+
+## 6. Clinical cohorts (from GEO series matrices)
 
 | | GSE25065 | GSE20271 |
 |---|---|---|
-| Samples | 198 | 178 |
-| Platform | GPL96 (HG-U133A) | GPL96 (HG-U133A) |
-| Specimen | Pre-treatment FNA or core biopsy | Pre-treatment FNA biopsy |
+| Samples / platform | 198 / GPL96 | 178 / GPL96 |
+| Specimen | pre-treatment FNA or core biopsy | pre-treatment FNA |
 | pCR / RD / NA | 42 / 140 / 16 | 26 / 152 / 0 |
-| Regimen | Taxane → anthracycline. Taxane type recorded: **Taxol (paclitaxel) 106**, Taxotere (docetaxel) 92 | Randomised T/FAC vs FAC. Treatment received: FAC 87 (pCR 7), **T/FAC 91 (pCR 19)**. 7 patients randomised to FAC received T/FAC |
-| HER2 | 194 N / 2 P / 2 NA (HER2-negative trial) | 152 N / 26 P |
-| ER (IHC) | 123 P / 74 N / 1 NA | 98 P / 80 N |
-| Subtype | PAM50 provided (Basal 67, LumA 61, LumB 34, Normal 19, Her2 17) | not provided |
+| Regimen | taxane → anthracycline; Taxol 106 (19 pCR / 73 RD / 14 NA), Taxotere 92 | T/FAC vs FAC (received: FAC 87 → 7 pCR; T/FAC 91 → 19 pCR). `preoperative treatment` also records FEC (epirubicin) regimens |
+| Subtype info | ER, PR, HER2, PAM50 | ER, PR, HER2 |
 
-### Implications (decided before any expression is read)
-- **Paclitaxel:**
-  - GSE25065 restricted to Taxol-treated patients: 92 with a pCR/RD label, 19 pCR. Still a taxane+anthracycline sequence, so a regimen-level association.
-  - GSE20271 arm contrast (score × arm interaction): the only analysis with any drug-specific leverage, and it is low-powered (7 pCR in FAC).
-  - Analyse by **treatment received**, with intention-to-treat as a sensitivity analysis.
-- **Anthracycline (epirubicin or doxorubicin):** every patient in both cohorts received an anthracycline, so **no drug-specific clinical analysis is possible**. Only regimen-level association can be reported.
-- **Small numbers:** pCR events are 42 and 26. Adjusted models are limited to about 2–4 covariates (≥10 events per variable).
+**Interpretation limits (fixed before any expression is read):**
+- Paclitaxel can be examined in GSE25065 Taxol-treated patients, at regimen level, and through the GSE20271 score × arm interaction, which is low-powered with 7 pCR events in the FAC arm.
+- Every patient received an anthracycline, so **anthracycline analyses are regimen-level associations only**.
 
-## 4. Proposed expression source change
-- **Use Cell Model Passports `rnaseq_all_20250117`** in place of DepMap.
-- It is a single, dated release, uniformly processed across Sanger and Broad sequencing, and keyed by the same `SIDM` model IDs GDSC uses.
-- CTRP lines can be mapped through the CMP `BROAD_ID`/`RRID` columns.
-- This needs the 1.1 GB download to be approved.
+## 7. Go / no-go: **GO** for Phase 3
 
-## 5. CTRP v2: options
-1. Allow `studycatalog.cancer.gov` and retry. The redirect goes to the site root, so the file may no longer exist at the old path.
-2. Allow `zenodo.org` and use the ORCESTRA/PharmacoDB CTRPv2 PharmacoSet. That is a reprocessed R object (needs R or rds parsing) with its own processing history.
-3. Another public mirror, once verified.
-
-Until one of these works, Phase 6 replication cannot run.
-
-## 6. Go / no-go (interim)
-
-| Criterion | Status |
+| Criterion | Result |
 |---|---|
-| ≥20 GDSC2 breast lines per drug, with expression | Paclitaxel ✅ (50; expression pending). Doxorubicin ❌ (0). Epirubicin ✅ (50; pending) |
-| ≥15 CTRP breast lines per drug | ⏸ CTRP not acquired |
-| ≥1 interpretable clinical cohort | ✅ GSE25065 and GSE20271, at regimen level only |
+| ≥20 discovery lines per drug | ✅ 49 / 49 |
+| ≥15 replication lines per drug | ✅ 34 (paclitaxel); 36 (doxorubicin as proxy for epirubicin) |
+| ≥1 interpretable clinical cohort | ✅ 2, regimen-level |
 
-**Decisions needed:**
-1. Approve the 1.1 GB RNA-seq download.
-2. Approve replacing doxorubicin with epirubicin.
-3. Approve AUC as co-primary.
-4. Choose a CTRP option.
+Proceeding needs the owner's approval of the final selection (paclitaxel + epirubicin; CTRP paclitaxel + doxorubicin proxy).

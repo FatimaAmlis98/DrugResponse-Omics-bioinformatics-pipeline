@@ -75,6 +75,16 @@ def log_attempt(log_path: Path, **fields: Any) -> None:
         writer.writerow(row)
 
 
+def _md5sum(path: Path) -> str:
+    import hashlib
+
+    digest = hashlib.md5()  # noqa: S324 - integrity check against a published checksum
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def make_session(user_agent: str) -> requests.Session:
     session = requests.Session()
     session.headers["User-Agent"] = user_agent
@@ -99,6 +109,7 @@ def download_file(
     backoff_seconds: float = 2.0,
     large_file_threshold_bytes: int | None = None,
     allow_large: bool = False,
+    expected_md5: str | None = None,
 ) -> DownloadResult:
     """Download ``url`` to ``dest`` with retries and completeness checks.
 
@@ -140,6 +151,12 @@ def download_file(
                     )
                 if written == 0:
                     raise AcquisitionError(f"Empty response body for {url}")
+                if expected_md5:
+                    actual_md5 = _md5sum(part)
+                    if actual_md5 != expected_md5.lower():
+                        raise AcquisitionError(
+                            f"MD5 mismatch for {url}: expected {expected_md5}, got {actual_md5}"
+                        )
                 part.replace(dest)
                 return DownloadResult(dest, written, sha256sum(dest), resp.status_code)
         except ApprovalRequired as exc:
@@ -245,6 +262,7 @@ def acquire_all(
                     timeout=acq["timeout_seconds"], max_retries=acq["max_retries"],
                     backoff_seconds=acq["backoff_seconds"],
                     large_file_threshold_bytes=threshold, allow_large=allow_large,
+                    expected_md5=files[key].get("expected_md5"),
                 )
                 upsert_entry(manifest_path, ManifestEntry(
                     dataset=ds_name, file_key=key, source_url=url, release=str(ds["release"]),

@@ -125,3 +125,14 @@ def test_proxy_403_not_retried(tmp_path):
     with pytest.raises(AcquisitionError, match="blocked by the network proxy"):
         download_file(s, "http://x", tmp_path / "f", backoff_seconds=0, max_retries=3)
     assert s.calls == 1
+
+
+def test_md5_verified(tmp_path):
+    body = b"SYNTHETIC"
+    good = hashlib.md5(body).hexdigest()
+    download_file(FakeSession([FakeResponse(body)]), "http://x", tmp_path / "a",
+                  expected_md5=good)
+    with pytest.raises(AcquisitionError, match="MD5 mismatch"):
+        download_file(FakeSession([FakeResponse(body)]), "http://x", tmp_path / "b",
+                      expected_md5="0" * 32, max_retries=0)
+    assert not (tmp_path / "b").exists()

@@ -74,16 +74,29 @@ datasets:
         verified: false
 
   ctrp_v2:
+    # The original NCI CTD2 archive URL
+    # (ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/) answered
+    # HTTP 301 -> https://studycatalog.cancer.gov/ (site root) on 2026-11-03: retired.
+    # Replacement sources approved by the project owner on 2026-11-03.
     role: replication_response
-    provider: "Broad Institute — Cancer Therapeutics Response Portal v2 (NCI CTD²)"
-    homepage: https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/
-    release: "CTRPv2.0 2015 expanded dataset"
-    license: "NCI CTD² Network public data; cite Rees et al. 2016 and Seashore-Ludlow et al. 2015."
+    provider: "Broad Institute CTRP v2 (Seashore-Ludlow 2015; Rees 2016), via Zenodo redistributions"
+    homepage: https://zenodo.org/records/17981848
+    release: "CTRPv2 raw replicates as redistributed 2025-12-18 (Zenodo 10.5281/zenodo.17981848)"
+    license: "CC BY 4.0 (Zenodo records); cite CTRP primary papers and the redistributing records."
     files:
-      expanded_dataset:
-        url: https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/CTRPv2.0_2015_ctd2_ExpandedDataset.zip
-        dest: ctrp/CTRPv2.0_2015_ctd2_ExpandedDataset.zip
-        verified: false
+      raw_replicates:
+        # Mattson N, Chen A, Ideker T. 'Input Pharmacogenomics Datasets'. Columns:
+        # cell_line, drug, replicate, dose (log-transformed), response (viability).
+        url: https://zenodo.org/records/17981848/files/20251212_CTRP_replicates_logdose.csv?download=1
+        dest: ctrp/20251212_CTRP_replicates_logdose.csv
+        expected_md5: f980dadafc298a9f0ba6c42fdefb60b1
+        verified: true
+      orcestra_pset:
+        # Haibe-Kains lab ORCESTRA PharmacoSet (R .rds, S4); cross-check of published AUC.
+        url: https://zenodo.org/records/3598724/files/CTRPv2.rds?download=1
+        dest: ctrp/CTRPv2_orcestra_3598724.rds
+        expected_md5: 5f691b3fa1b3e00f91ac9ffaeb43fd19
+        verified: true
 
   gse25065:
     role: clinical_validation

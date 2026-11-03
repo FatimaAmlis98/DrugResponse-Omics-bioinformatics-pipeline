@@ -1,31 +1,35 @@
 """Phase 2 feasibility audit.
 
-Loads the registered raw files (via the data manifest), harmonises identifiers and
-computes the counts needed for the go/no-go decision: breast cell lines per drug with
-both a response value and matched expression, cross-screen overlap, and clinical
-cohort eligibility. Every number written by this module is computed from the files;
-nothing is filled in by hand.
+Sources (approved 2026-11-03; see docs/final_research_protocol.md §9):
+
+* GDSC2 r8.5 fitted dose-response (discovery response)
+* Cell Model Passports model list (identifier reference) and RNA-seq (expression)
+* CTRP v2 raw replicate viability data (replication response)
+* GEO series matrices GSE25065 / GSE20271 (clinical cohorts)
+
+Every number written here is computed from manifest-registered files.
 """
 
 from __future__ import annotations
 
-import io
+import gzip
 import logging
 import math
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pandas as pd
 from scipy import stats
 
 from .config import ProjectConfig
 from .data_manifest import require_in_manifest
-from .harmonization import find_compound_records, map_cell_lines
+from .expression import source_inventory, stream_cmp_rnaseq, to_matrix
+from .harmonization import find_compound_records, map_names_tiered
 
 logger = logging.getLogger(__name__)
+
+CMP_NAME_TIERS = [("model_name", "exact"), ("CCLE_ID", "prefix"), ("synonyms", "list")]
 
 
 # --------------------------------------------------------------------------- loaders
@@ -34,56 +38,20 @@ def load_gdsc_fitted(path: Path) -> pd.DataFrame:
     path = Path(path)
     df = pd.read_excel(path) if path.suffix in {".xlsx", ".xls"} else pd.read_csv(path)
     required = {"COSMIC_ID", "CELL_LINE_NAME", "SANGER_MODEL_ID", "TCGA_DESC",
-                "DRUG_ID", "DRUG_NAME", "LN_IC50", "AUC"}
+                "DRUG_ID", "DRUG_NAME", "LN_IC50", "AUC", "MIN_CONC", "MAX_CONC"}
     missing = required - set(df.columns)
     if missing:
         raise ValueError(f"GDSC fitted file {path} lacks columns {sorted(missing)}")
     return df
 
 
-def load_depmap_expression(path: Path) -> pd.DataFrame:
-    """Load a DepMap expression CSV as a (models x genes) frame indexed by ModelID.
-
-    Handles both the older layout (first column = ModelID) and the newer layout with
-    explicit ``ModelID`` and ``IsDefaultEntryForModel`` columns, in which case only the
-    default entry per model is kept.
-    """
-    df = pd.read_csv(path)
-    if "ModelID" in df.columns:
-        if "IsDefaultEntryForModel" in df.columns:
-            df = df[df["IsDefaultEntryForModel"].astype(str).str.lower().isin(["yes", "true"])]
-        meta = [c for c in df.columns if not _looks_like_gene_column(c) and c != "ModelID"]
-        df = df.drop(columns=meta).set_index("ModelID")
-    else:
-        df = df.set_index(df.columns[0])
-    df.index.name = "ModelID"
-    if df.index.duplicated().any():
-        raise ValueError(f"Duplicate ModelIDs remain in expression file {path}")
+def load_ctrp_replicates(path: Path) -> pd.DataFrame:
+    """Load CTRP raw replicates (cell_line, drug, replicate, dose, response)."""
+    df = pd.read_csv(path, dtype={"cell_line": str, "drug": str})
+    required = {"cell_line", "drug", "replicate", "dose", "response"}
+    if required - set(df.columns):
+        raise ValueError(f"CTRP replicate file {path} lacks {sorted(required - set(df.columns))}")
     return df
-
-
-def _looks_like_gene_column(col: str) -> bool:
-    return "(" in col and col.endswith(")")
-
-
-def load_ctrp_zip(path: Path) -> dict[str, pd.DataFrame]:
-    """Read the four CTRP v2 tables needed for the audit from the expanded-dataset zip."""
-    wanted = {
-        "curves": "v20.data.curves_post_qc.txt",
-        "experiment": "v20.meta.per_experiment.txt",
-        "cell_line": "v20.meta.per_cell_line.txt",
-        "compound": "v20.meta.per_compound.txt",
-    }
-    out: dict[str, pd.DataFrame] = {}
-    with zipfile.ZipFile(path) as zf:
-        names = zf.namelist()
-        for key, fname in wanted.items():
-            match = [n for n in names if n.endswith(fname)]
-            if len(match) != 1:
-                raise ValueError(f"Expected exactly one {fname} in {path}, found {match}")
-            with zf.open(match[0]) as fh:
-                out[key] = pd.read_csv(io.TextIOWrapper(fh, encoding="utf-8"), sep="\t")
-    return out
 
 
 def parse_geo_series_matrix(path: Path) -> tuple[dict[str, list[str]], pd.DataFrame]:
@@ -92,8 +60,6 @@ def parse_geo_series_matrix(path: Path) -> tuple[dict[str, list[str]], pd.DataFr
     Repeated ``!Sample_characteristics_ch1`` rows of the form ``key: value`` become one
     column per key. The expression table itself is not loaded here.
     """
-    import gzip
-
     opener = gzip.open if str(path).endswith(".gz") else open
     series: dict[str, list[str]] = {}
     sample_rows: dict[str, list[str]] = {}
@@ -123,76 +89,12 @@ def parse_geo_series_matrix(path: Path) -> tuple[dict[str, list[str]], pd.DataFr
 def min_detectable_correlation(n: int, alpha: float = 0.05, power: float = 0.8) -> float:
     """Smallest |rho| detectable with a two-sided test (Fisher z approximation).
 
-    Used only to describe statistical power in the feasibility report. Returns NaN for n<=3.
+    Describes statistical power in the feasibility report. Returns NaN for n<=3.
     """
     if n <= 3:
         return float("nan")
     z_needed = stats.norm.ppf(1 - alpha / 2) + stats.norm.ppf(power)
     return float(math.tanh(z_needed / math.sqrt(n - 3)))
-
-
-# --------------------------------------------------------------------------- summaries
-def summarise_response_table(
-    df: pd.DataFrame, *, dataset: str, cell_col: str, drug_col: str, value_cols: list[str]
-) -> dict[str, Any]:
-    """Generic dataset-level summary for a long-format drug-response table."""
-    dup = df.duplicated(subset=[cell_col, drug_col]).sum()
-    missing = {f"missing_pct_{c}": round(100 * df[c].isna().mean(), 3) for c in value_cols}
-    return {
-        "dataset": dataset,
-        "n_records": int(len(df)),
-        "n_cell_lines": int(df[cell_col].nunique()),
-        "n_drugs": int(df[drug_col].nunique()),
-        "n_duplicate_cell_drug_pairs": int(dup),
-        **missing,
-    }
-
-
-def drug_coverage(
-    response: pd.DataFrame,
-    *,
-    dataset: str,
-    drug_label: str,
-    compound_ids: list[str],
-    drug_col: str,
-    cell_col: str,
-    value_col: str,
-    breast_cells: set[str],
-    cells_with_expression: set[str],
-    feasibility_min: int,
-) -> dict[str, Any]:
-    """Coverage of one drug in one screen, restricted to breast lines with expression."""
-    sub = response[response[drug_col].astype(str).isin(compound_ids)]
-    usable = sub[sub[value_col].notna()]
-    breast = usable[usable[cell_col].isin(breast_cells)]
-    matched = breast[breast[cell_col].isin(cells_with_expression)]
-    n_matched = int(matched[cell_col].nunique())
-    return {
-        "dataset": dataset,
-        "drug": drug_label,
-        "compound_ids": ";".join(compound_ids),
-        "response_metric": value_col,
-        "n_records": int(len(sub)),
-        "n_cell_lines_any_tissue": int(usable[cell_col].nunique()),
-        "n_breast_cell_lines": int(breast[cell_col].nunique()),
-        "n_breast_with_expression": n_matched,
-        "n_breast_duplicate_records": int(breast.duplicated(subset=[cell_col]).sum()),
-        "missing_response_pct": round(100 * sub[value_col].isna().mean(), 3) if len(sub) else
-        float("nan"),
-        "min_detectable_rho_alpha05": round(min_detectable_correlation(n_matched), 3),
-        "meets_target": n_matched >= feasibility_min,
-        "target": feasibility_min,
-    }
-
-
-@dataclass
-class AuditOutputs:
-    dataset_summary: pd.DataFrame
-    drug_coverage: pd.DataFrame
-    cell_line_overlap: pd.DataFrame
-    cell_line_mapping: pd.DataFrame
-    drug_mapping: pd.DataFrame
-    clinical_summary: pd.DataFrame
 
 
 def summarise_clinical_cohort(accession: str, series: dict[str, list[str]],
@@ -202,142 +104,205 @@ def summarise_clinical_cohort(accession: str, series: dict[str, list[str]],
     resp_cols = [c for c in cols if any(k in c.lower() for k in
                                         ("pcr", "pathologic", "response", "rcb"))]
     regimen_cols = [c for c in cols if any(k in c.lower() for k in
-                                           ("treatment", "chemo", "regimen", "arm", "drug"))]
+                                           ("treatment", "chemo", "regimen", "arm", "taxane",
+                                            "randomi"))]
     er_cols = [c for c in cols if c.lower().startswith("er") or "esr1" in c.lower()]
     row: dict[str, Any] = {
         "accession": accession,
         "title": " ".join(series.get("title", []))[:200],
         "n_samples": int(len(samples)),
         "platforms": ";".join(sorted(set(samples.get("platform_id", pd.Series([""])).astype(str)))),
-        "source_names": ";".join(sorted(set(samples.get("source_name_ch1",
-                                                        pd.Series([""])).astype(str))))[:200],
         "response_fields": ";".join(resp_cols),
         "regimen_fields": ";".join(regimen_cols),
         "er_fields": ";".join(er_cols),
-        "characteristic_fields": ";".join(c for c in cols if c not in
-                                          {"geo_accession", "title", "platform_id"})[:500],
     }
-    for c in resp_cols + regimen_cols:
-        counts = samples[c].fillna("NA").value_counts().to_dict()
-        row[f"values[{c}]"] = "; ".join(f"{k}={v}" for k, v in counts.items())[:500]
+    for c in resp_cols + regimen_cols + er_cols:
+        counts = samples[c].fillna("NA").value_counts()
+        if len(counts) <= 15:
+            row[f"values[{c}]"] = "; ".join(f"{k}={v}" for k, v in counts.items())
+        else:
+            row[f"values[{c}]"] = f"{len(counts)} distinct values"
     return row
 
 
-# --------------------------------------------------------------------------- orchestration
+# --------------------------------------------------------------------------- outputs
+@dataclass
+class AuditOutputs:
+    dataset_summary: pd.DataFrame
+    drug_coverage: pd.DataFrame
+    cell_line_overlap: pd.DataFrame
+    cell_line_mapping: pd.DataFrame
+    drug_mapping: pd.DataFrame
+    clinical_summary: pd.DataFrame
+    expression_sources: pd.DataFrame
+
+
+def _expression_long(cfg: ProjectConfig, model_ids: set[str]) -> pd.DataFrame:
+    """Breast-model RNA-seq rows, cached in data/processed (re-derivable from raw)."""
+    zip_path = require_in_manifest(cfg.path("manifest"), "cell_model_passports", "rnaseq_all",
+                                   cfg.root)
+    cache = cfg.path("processed") / "cmp_rnaseq_breast_long.csv.gz"
+    stamp = cache.with_name(cache.name + ".request.txt")
+    key = "\n".join([zip_path.name, *sorted(model_ids)])
+    if cache.exists() and stamp.exists() and stamp.read_text() == key:
+        return pd.read_csv(cache, dtype={"model_id": str})
+    long = stream_cmp_rnaseq(zip_path, model_ids)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    long.to_csv(cache, index=False)
+    stamp.write_text(key)
+    return long
+
+
 def run_audit(cfg: ProjectConfig, write: bool = True) -> AuditOutputs:
-    """Run the full Phase 2 audit from manifest-registered files."""
-    manifest = cfg.path("manifest")
-    root = cfg.root
+    """Run the Phase 2 audit from manifest-registered files."""
+    man, root = cfg.path("manifest"), cfg.root
     filt = cfg.project["cancer_filters"][cfg.project["project"]["cancer_type"]]
     feas = cfg.project["feasibility"]
+    min_doses = int(feas.get("min_ctrp_doses_per_curve", 8))
+    priority = list(cfg.project.get("expression", {}).get("source_priority", ["Broad", "Sanger"]))
 
-    gdsc = load_gdsc_fitted(require_in_manifest(manifest, "gdsc2", "fitted_dose_response", root))
-    model = pd.read_csv(require_in_manifest(manifest, "depmap", "model_metadata", root))
-    expr = load_depmap_expression(require_in_manifest(manifest, "depmap",
-                                                      "expression_tpm_log1p", root))
-    ctrp = load_ctrp_zip(require_in_manifest(manifest, "ctrp_v2", "expanded_dataset", root))
-    gdsc_compounds = pd.read_csv(require_in_manifest(manifest, "gdsc2", "screened_compounds",
-                                                     root))
+    gdsc = load_gdsc_fitted(require_in_manifest(man, "gdsc2", "fitted_dose_response", root))
+    cpds = pd.read_csv(require_in_manifest(man, "gdsc2", "screened_compounds", root))
+    models = pd.read_csv(require_in_manifest(man, "cell_model_passports", "model_list", root),
+                         low_memory=False, dtype={"model_id": str})
+    ctrp = load_ctrp_replicates(require_in_manifest(man, "ctrp_v2", "raw_replicates", root))
 
-    # --- cell-line mapping onto DepMap ModelID
-    gdsc_lines = gdsc.drop_duplicates("SANGER_MODEL_ID")[
-        ["SANGER_MODEL_ID", "COSMIC_ID", "CELL_LINE_NAME", "TCGA_DESC"]]
-    ref_cols = {"id": "ModelID", "sanger": "SangerModelID", "cosmic": "COSMICID",
-                "rrid": "RRID", "name": "StrippedCellLineName"}
-    gmap = map_cell_lines(gdsc_lines, model, source_label="GDSC2", reference_cols=ref_cols,
-                          source_cols={"id": "SANGER_MODEL_ID", "sanger": "SANGER_MODEL_ID",
-                                       "cosmic": "COSMIC_ID", "name": "CELL_LINE_NAME"})
-    ctrp_lines = ctrp["cell_line"]
-    cmap = map_cell_lines(ctrp_lines, model, source_label="CTRPv2", reference_cols=ref_cols,
-                          source_cols={"id": "master_ccl_id", "name": "ccl_name"})
+    # ---- reference tissue and expression
+    cmp_breast = set(models.loc[models["tissue"].isin(filt["cmp_tissue"]), "model_id"])
+    long = _expression_long(cfg, cmp_breast)
+    expr, chosen = to_matrix(long, priority)
+    expr_models = set(expr.index)
+    sources = source_inventory(long).merge(chosen.rename("chosen_source").reset_index(),
+                                           on="model_id", how="left")
+
+    # ---- cell-line mapping
+    gdsc_lines = gdsc.drop_duplicates("SANGER_MODEL_ID")
+    gmap = pd.DataFrame({
+        "source": "GDSC2", "source_id": gdsc_lines["SANGER_MODEL_ID"].astype(str),
+        "source_name": gdsc_lines["CELL_LINE_NAME"].astype(str),
+        "reference_id": gdsc_lines["SANGER_MODEL_ID"].astype(str).where(
+            gdsc_lines["SANGER_MODEL_ID"].astype(str).isin(models["model_id"]), ""),
+        "match_method": "sanger_model_id", "n_candidates": 1,
+        "source_tissue": gdsc_lines["TCGA_DESC"].astype(str),
+    })
+    gmap.loc[gmap["reference_id"] == "", ["match_method", "n_candidates"]] = ["unmatched", 0]
+    cmap = map_names_tiered(ctrp["cell_line"].unique(), models, id_col="model_id",
+                            tiers=CMP_NAME_TIERS, source_label="CTRPv2")
+    cmap["source_tissue"] = ""
     mapping = pd.concat([gmap, cmap], ignore_index=True)
+    tissue = dict(zip(models["model_id"], models["tissue"], strict=True))
+    mapping["reference_tissue"] = mapping["reference_id"].map(tissue).fillna("")
+    mapping["has_expression"] = mapping["reference_id"].isin(expr_models)
 
-    breast_models = set(model.loc[model["OncotreeLineage"].isin(
-        filt["depmap_oncotree_lineage"]), "ModelID"].astype(str))
-    expr_models = set(expr.index.astype(str))
-
-    # --- attach ModelIDs to response tables
-    g2m = dict(zip(gmap["source_id"], gmap["reference_id"], strict=True))
-    gdsc = gdsc.assign(ModelID=gdsc["SANGER_MODEL_ID"].astype(str).map(g2m).fillna(""))
-    gdsc_breast_src = set(gdsc.loc[gdsc["TCGA_DESC"].isin(filt["gdsc_tcga_desc"]), "ModelID"])
+    gdsc_breast = set(gdsc.loc[gdsc["TCGA_DESC"].isin(filt["gdsc_tcga_desc"]),
+                               "SANGER_MODEL_ID"].astype(str)) & cmp_breast
     c2m = dict(zip(cmap["source_id"], cmap["reference_id"], strict=True))
-    exp = ctrp["experiment"].drop_duplicates("experiment_id")[["experiment_id", "master_ccl_id"]]
-    curves = ctrp["curves"].merge(exp, on="experiment_id", how="left")
-    curves["ModelID"] = curves["master_ccl_id"].astype(str).map(c2m).fillna("")
-    ctrp_breast_ids = set(ctrp_lines.loc[ctrp_lines["ccle_primary_site"].isin(
-        filt["ctrp_primary_site"]), "master_ccl_id"].astype(str))
-    ctrp_breast = {c2m.get(i, "") for i in ctrp_breast_ids} - {""}
+    ctrp = ctrp.assign(model_id=ctrp["cell_line"].map(c2m).fillna(""))
 
-    # Breast = source annotation AND DepMap lineage agree; disagreements are reported.
-    gdsc_breast = (gdsc_breast_src - {""}) & breast_models
-    ctrp_breast_ok = ctrp_breast & breast_models
+    # ---- per-drug coverage
+    cov_rows, drug_rows, overlap_rows = [], [], []
+    for label, spec in cfg.drugs["drugs"].items():
+        if str(spec.get("status", "")).startswith("excluded"):
+            continue
+        gids = [str(i) for i in spec.get("gdsc2_drug_ids", [])]
+        g = gdsc[gdsc["DRUG_ID"].astype(str).isin(gids)]
+        for _, r in find_compound_records(cpds, spec["synonyms"], id_col="DRUG_ID",
+                                          name_col="DRUG_NAME", synonym_col="SYNONYMS").iterrows():
+            drug_rows.append({"drug": label, "dataset": "GDSC2", **r.to_dict(),
+                              "used": r["compound_id"] in gids,
+                              "n_response_records": int((gdsc["DRUG_ID"].astype(str)
+                                                         == r["compound_id"]).sum())})
+        g_b = g[g["SANGER_MODEL_ID"].astype(str).isin(gdsc_breast) & g["LN_IC50"].notna()]
+        g_set = set(g_b["SANGER_MODEL_ID"].astype(str)) & expr_models
+        n_g = len(g_set)
+        cov_rows.append({
+            "dataset": "GDSC2", "drug": label, "compound": ";".join(g["DRUG_NAME"].unique()),
+            "compound_ids": ";".join(gids), "relation": "same compound",
+            "response_metrics": "LN_IC50; AUC",
+            "n_cell_lines_any_tissue": int(g["SANGER_MODEL_ID"].nunique()),
+            "n_breast_cell_lines": int(g_b["SANGER_MODEL_ID"].nunique()),
+            "n_breast_with_expression": n_g,
+            "n_breast_duplicate_records": int(g_b.duplicated("SANGER_MODEL_ID").sum()),
+            "pct_breast_ln_ic50_above_max_conc": round(100 * float(
+                (g_b["LN_IC50"] > g_b["MAX_CONC"].map(math.log)).mean()), 1) if len(g_b) else
+            float("nan"),
+            "conc_range_uM": f"{g['MIN_CONC'].min():.3g}-{g['MAX_CONC'].max():.3g}"
+            if len(g) else "",
+            "min_detectable_rho_alpha05": round(min_detectable_correlation(n_g), 3),
+            "target": feas["min_discovery_cell_lines_per_drug"],
+            "meets_target": n_g >= feas["min_discovery_cell_lines_per_drug"],
+        })
 
-    # --- drug mapping
-    drug_rows, coverage_rows, overlap_rows = [], [], []
-    all_drugs = {**cfg.drugs["drugs"], **cfg.drugs.get("alternatives", {})}
-    for label, spec in all_drugs.items():
-        gd = find_compound_records(gdsc_compounds, spec["synonyms"], id_col="DRUG_ID",
-                                   name_col="DRUG_NAME", synonym_col="SYNONYMS")
-        gd_ids = [i for i in gd["compound_id"] if i in set(gdsc["DRUG_ID"].astype(str))]
-        ct = find_compound_records(ctrp["compound"], spec["synonyms"], id_col="master_cpd_id",
-                                   name_col="cpd_name")
-        ct_ids = list(ct["compound_id"])
-        for src, tab, used in (("GDSC2", gd, gd_ids), ("CTRPv2", ct, ct_ids)):
-            for _, r in tab.iterrows():
-                drug_rows.append({"drug": label, "dataset": src, **r.to_dict(),
-                                  "present_in_response_table": r["compound_id"] in used})
-        cov_g = drug_coverage(gdsc, dataset="GDSC2", drug_label=label, compound_ids=gd_ids,
-                              drug_col="DRUG_ID", cell_col="ModelID", value_col="LN_IC50",
-                              breast_cells=gdsc_breast, cells_with_expression=expr_models,
-                              feasibility_min=feas["min_discovery_cell_lines_per_drug"])
-        cov_c = drug_coverage(curves, dataset="CTRPv2", drug_label=label, compound_ids=ct_ids,
-                              drug_col="master_cpd_id", cell_col="ModelID",
-                              value_col="area_under_curve", breast_cells=ctrp_breast_ok,
-                              cells_with_expression=expr_models,
-                              feasibility_min=feas["min_replication_cell_lines_per_drug"])
-        cov_g["role"] = "primary" if label in cfg.drugs["drugs"] else "alternative"
-        cov_c["role"] = cov_g["role"]
-        coverage_rows += [cov_g, cov_c]
+        ctrp_names = spec.get("ctrp_compounds", [])
+        relation = spec.get("ctrp_relation", "same compound")
+        c = ctrp[ctrp["drug"].isin(ctrp_names)]
+        for name in ctrp_names:
+            drug_rows.append({"drug": label, "dataset": "CTRPv2", "compound_id": name,
+                              "compound_name": name, "matched_on": relation,
+                              "used": True,
+                              "n_response_records": int((ctrp["drug"] == name).sum())})
+        curves = (c[c["response"].notna()].groupby("model_id")
+                  .agg(n_doses=("dose", "nunique"), dmin=("dose", "min"), dmax=("dose", "max")))
+        curves = curves[curves.index != ""]
+        usable = curves[curves["n_doses"] >= min_doses]
+        c_b = set(usable.index) & cmp_breast
+        c_set = c_b & expr_models
+        n_c = len(c_set)
+        cov_rows.append({
+            "dataset": "CTRPv2", "drug": label, "compound": ";".join(ctrp_names),
+            "compound_ids": ";".join(ctrp_names), "relation": relation,
+            "response_metrics": "viability replicates (AUC computed downstream)",
+            "n_cell_lines_any_tissue": int(len(usable)),
+            "n_breast_cell_lines": len(c_b), "n_breast_with_expression": n_c,
+            "n_breast_curves_below_min_doses": int(len(set(curves.index) & cmp_breast) - len(c_b)),
+            "conc_range_uM": f"{10 ** c['dose'].min():.3g}-{10 ** c['dose'].max():.3g}"
+            if len(c) else "",
+            "min_detectable_rho_alpha05": round(min_detectable_correlation(n_c), 3),
+            "target": feas["min_replication_cell_lines_per_drug"],
+            "meets_target": n_c >= feas["min_replication_cell_lines_per_drug"],
+        })
+        overlap_rows.append({
+            "drug": label, "ctrp_compound": ";".join(ctrp_names), "relation": relation,
+            "n_gdsc2_breast_with_expr": n_g, "n_ctrp_breast_with_expr": n_c,
+            "n_shared": len(g_set & c_set), "n_ctrp_only": len(c_set - g_set),
+            "n_gdsc2_only": len(g_set - c_set),
+            "shared_model_ids": ";".join(sorted(g_set & c_set)),
+            "ctrp_only_model_ids": ";".join(sorted(c_set - g_set)),
+        })
 
-        def _lines(df: pd.DataFrame, ids: list[str], col: str, value: str,
-                   breast: set[str]) -> set[str]:
-            s = df[df[col].astype(str).isin(ids) & df[value].notna()]
-            return set(s["ModelID"]) & breast & expr_models
-
-        g_set = _lines(gdsc, gd_ids, "DRUG_ID", "LN_IC50", gdsc_breast)
-        c_set = _lines(curves, ct_ids, "master_cpd_id", "area_under_curve", ctrp_breast_ok)
-        overlap_rows.append({"drug": label, "n_gdsc2_breast": len(g_set),
-                             "n_ctrp_breast": len(c_set), "n_shared": len(g_set & c_set),
-                             "n_ctrp_only": len(c_set - g_set),
-                             "shared_model_ids": ";".join(sorted(g_set & c_set))})
-
+    # ---- dataset summary
+    ctrp_breast_all = set(ctrp["model_id"]) & cmp_breast
     summary = pd.DataFrame([
-        summarise_response_table(gdsc, dataset="GDSC2", cell_col="SANGER_MODEL_ID",
-                                 drug_col="DRUG_ID", value_cols=["LN_IC50", "AUC"]),
-        summarise_response_table(curves, dataset="CTRPv2", cell_col="master_ccl_id",
-                                 drug_col="master_cpd_id", value_cols=["area_under_curve"]),
-        {"dataset": "DepMap expression", "n_cell_lines": int(expr.shape[0]),
-         "n_genes": int(expr.shape[1]),
-         "missing_pct_expression": round(100 * float(np.isnan(expr.to_numpy(float)).mean()), 3),
-         "n_breast_models_with_expression": len(breast_models & expr_models)},
+        {"dataset": "GDSC2 r8.5 fitted", "n_records": len(gdsc),
+         "n_cell_lines": gdsc["SANGER_MODEL_ID"].nunique(), "n_drug_ids": gdsc["DRUG_ID"].nunique(),
+         "n_breast_cell_lines": len(gdsc_breast),
+         "n_duplicate_line_drug_pairs": int(gdsc.duplicated(["SANGER_MODEL_ID", "DRUG_ID"]).sum()),
+         "missing_pct_LN_IC50": round(100 * gdsc["LN_IC50"].isna().mean(), 3),
+         "missing_pct_AUC": round(100 * gdsc["AUC"].isna().mean(), 3)},
+        {"dataset": "CTRPv2 raw replicates", "n_records": len(ctrp),
+         "n_cell_lines": ctrp["cell_line"].nunique(), "n_drug_ids": ctrp["drug"].nunique(),
+         "n_breast_cell_lines": len(ctrp_breast_all),
+         "n_unmapped_cell_lines": int((cmap["reference_id"] == "").sum()),
+         "missing_pct_response": round(100 * ctrp["response"].isna().mean(), 3)},
+        {"dataset": "CMP RNA-seq (breast models)", "n_cell_lines": len(expr_models),
+         "n_genes": expr.shape[1],
+         "missing_pct_expression": round(100 * float(expr.isna().to_numpy().mean()), 3),
+         "n_breast_cell_lines": len(expr_models & cmp_breast),
+         "notes": "chosen source per model: " + "; ".join(
+             f"{k}={v}" for k, v in chosen.value_counts().items())},
     ])
-    summary.loc[summary["dataset"] == "GDSC2", "n_breast_cell_lines"] = len(gdsc_breast)
-    summary.loc[summary["dataset"] == "CTRPv2", "n_breast_cell_lines"] = len(ctrp_breast_ok)
-    summary["breast_annotation_disagreements"] = [
-        len((gdsc_breast_src - {""}) ^ ((gdsc_breast_src - {""}) & breast_models)),
-        len(ctrp_breast ^ ctrp_breast_ok), np.nan]
 
     clinical = []
     for acc in ("gse25065", "gse20271"):
         try:
-            p = require_in_manifest(manifest, acc, "series_matrix", root)
-            series, samples = parse_geo_series_matrix(p)
+            series, samples = parse_geo_series_matrix(
+                require_in_manifest(man, acc, "series_matrix", root))
             clinical.append(summarise_clinical_cohort(acc.upper(), series, samples))
         except FileNotFoundError as exc:
             clinical.append({"accession": acc.upper(), "status": f"not available: {exc}"})
 
-    out = AuditOutputs(summary, pd.DataFrame(coverage_rows), pd.DataFrame(overlap_rows),
-                       mapping, pd.DataFrame(drug_rows), pd.DataFrame(clinical))
+    out = AuditOutputs(summary, pd.DataFrame(cov_rows), pd.DataFrame(overlap_rows), mapping,
+                       pd.DataFrame(drug_rows), pd.DataFrame(clinical), sources)
     if write:
         tables = cfg.path("tables")
         tables.mkdir(parents=True, exist_ok=True)
@@ -347,5 +312,6 @@ def run_audit(cfg: ProjectConfig, write: bool = True) -> AuditOutputs:
         out.cell_line_mapping.to_csv(tables / "cell_line_mapping.csv", index=False)
         out.drug_mapping.to_csv(tables / "drug_mapping.csv", index=False)
         out.clinical_summary.to_csv(tables / "clinical_cohort_summary.csv", index=False)
+        out.expression_sources.to_csv(tables / "expression_sources.csv", index=False)
         logger.info("Audit tables written to %s", tables)
     return out

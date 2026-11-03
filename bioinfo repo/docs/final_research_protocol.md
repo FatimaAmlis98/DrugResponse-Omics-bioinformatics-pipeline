@@ -11,9 +11,9 @@
 
 | Role | Source | Measure |
 |---|---|---|
-| Discovery response | GDSC2 release 8.5 | LN_IC50 (primary), AUC (secondary) |
-| Expression | DepMap, one pinned release | log2(TPM+1), protein-coding |
-| Replication response | CTRP v2 (2015) | area_under_curve |
+| Discovery response | GDSC2 release 8.5 | LN_IC50 and AUC (co-primary; see §9) |
+| Expression | Cell Model Passports `rnaseq_all_20250117` | log2(TPM+1), protein-coding |
+| Replication response | CTRP v2 raw replicates | AUC recomputed on a common log-dose range |
 | Clinical | GSE25065, GSE20271 (GPL96) | pCR vs RD; pre-treatment samples only |
 
 **Breast definition:** source annotation (GDSC `TCGA_DESC=BRCA`; CTRP `ccle_primary_site=breast`) **and** DepMap `OncotreeLineage=Breast`. Disagreements are reported.
@@ -100,3 +100,7 @@ Python 3.11, versions in `requirements-lock.txt`, seed `20261103`.
 |---|---|---|---|
 | 2026-11-03 | Draft created | n/a | n/a |
 | 2026-11-03 | Research question reframed to gene- vs pathway-level reproducibility (H1 primary); approved by the project owner | Phase 1 found gene-level discovery/replication already published | No (before any data) |
+| 2026-11-03 | Expression source: Cell Model Passports `rnaseq_all_20250117` replaces DepMap | depmap.org blocks scripted download (bot verification); CMP is uniformly processed and keyed by GDSC model IDs. Approved by project owner | No (before any association) |
+| 2026-11-03 | Drug: doxorubicin replaced by **epirubicin** (GDSC2 DRUG_ID 1511) | Doxorubicin has no GDSC2 response records (GDSC1 only). Approved by project owner | No |
+| 2026-11-03 | Outcome: AUC made **co-primary** with LN_IC50 | 42 % of breast LN_IC50 values for paclitaxel and epirubicin exceed the highest tested concentration (extrapolated). Approved by project owner | No (decided on QC, before associations) |
+| 2026-11-03 | CTRP source: raw replicates (Zenodo 10.5281/zenodo.17981848), AUC recomputed by this pipeline on a common log-dose range; ORCESTRA PSet (10.5281/zenodo.3598724) as cross-check | Original NCI CTD² archive URL retired (redirects to site root). Approved by project owner | No |

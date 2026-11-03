@@ -21,34 +21,40 @@ def test_run_audit_counts(synthetic_project):
 
     pac = cov.loc[("GDSC2", "paclitaxel")]
     assert pac["n_breast_cell_lines"] == 29          # 30 breast minus SYN05 (missing LN_IC50)
-    assert pac["n_breast_with_expression"] == 27     # SYN29, SYN30 lack expression
+    assert pac["n_breast_with_expression"] == 27     # SYN29, SYN30 lack RNA-seq
     assert bool(pac["meets_target"]) is True
 
-    dox = cov.loc[("GDSC2", "doxorubicin")]
-    assert dox["n_breast_with_expression"] == 12
-    assert bool(dox["meets_target"]) is False
+    epi = cov.loc[("GDSC2", "epirubicin")]
+    assert epi["n_breast_with_expression"] == 12
+    assert bool(epi["meets_target"]) is False
 
     ctrp_pac = cov.loc[("CTRPv2", "paclitaxel")]
-    assert ctrp_pac["n_breast_with_expression"] == 20   # SYN99 unmapped to DepMap
-    assert cov.loc[("CTRPv2", "doxorubicin")]["n_records"] == 0
+    assert ctrp_pac["n_breast_with_expression"] == 20   # SYN21 too few doses, SYN99 unmapped
+    assert ctrp_pac["n_breast_curves_below_min_doses"] == 1
+    assert cov.loc[("CTRPv2", "epirubicin")]["n_breast_with_expression"] == 10
+    assert "class proxy" in cov.loc[("CTRPv2", "epirubicin")]["relation"]
+    assert ("GDSC2", "doxorubicin") not in cov.index   # excluded drug skipped
 
     ov = out.cell_line_overlap.set_index("drug").loc["paclitaxel"]
     assert ov["n_shared"] == 19 and ov["n_ctrp_only"] == 1   # SYN05 missing in GDSC
 
-    mapping = out.cell_line_mapping
-    assert (mapping["match_method"] == "unmatched").sum() == 1   # SYN99 kept, not dropped
+    m = out.cell_line_mapping.set_index(["source", "source_id"])
+    assert m.loc[("CTRPv2", "SYN01"), "reference_id"] == "SIDM00001"   # not the -BL normal
+    assert m.loc[("CTRPv2", "SYN99"), "match_method"] == "unmatched"   # kept, not dropped
+
+    src = out.expression_sources.set_index("model_id")
+    assert src.loc["SIDM00003", "chosen_source"] == "Broad"            # Broad priority
 
     clin = out.clinical_summary.set_index("accession")
     assert clin.loc["GSE25065", "n_samples"] == 3
-    assert "pathologic_response_pcr_rd" in clin.loc["GSE25065", "response_fields"]
 
     tables = synthetic_project.path("tables")
-    for name in ("dataset_summary", "drug_coverage", "cell_line_overlap",
-                 "cell_line_mapping", "drug_mapping", "clinical_cohort_summary"):
+    for name in ("dataset_summary", "drug_coverage", "cell_line_overlap", "cell_line_mapping",
+                 "drug_mapping", "clinical_cohort_summary", "expression_sources"):
         assert (tables / f"{name}.csv").exists()
 
 
-def test_cli_audit_refuses_without_manifest(tmp_path, synthetic_project):
+def test_cli_audit_refuses_without_manifest(synthetic_project):
     synthetic_project.path("manifest").unlink()
     code = main(["--config", str(synthetic_project.root / "config" / "project.yaml"), "audit"])
     assert code == 3

@@ -65,3 +65,21 @@ def test_find_compound_records_exact_only():
     hits = find_compound_records(compounds, ["Adriamycin"], id_col="id", name_col="name",
                                  synonym_col="syn")
     assert list(hits["compound_id"]) == ["3"]
+
+
+def test_map_names_tiered_prefers_exact_over_prefix():
+    from drugresponse_omics.harmonization import map_names_tiered
+
+    ref = pd.DataFrame({
+        "model_id": ["SIDM1", "SIDM2", "SIDM3"],
+        "model_name": ["SYN1143", "SYN1143-BL", "SYNX"],
+        "CCLE_ID": ["SYN1143_BREAST", "SYN1143_MATCHED_NORMAL_TISSUE", None],
+        "synonyms": [None, None, "SYN-OLD;SYN-OTHER"],
+    })
+    out = map_names_tiered(["SYN1143", "SYN-OLD", "NOPE", "SYN1143"], ref, id_col="model_id",
+                           tiers=[("model_name", "exact"), ("CCLE_ID", "prefix"),
+                                  ("synonyms", "list")], source_label="SYN").set_index("source_id")
+    assert len(out) == 3  # duplicates collapsed
+    assert out.loc["SYN1143", "reference_id"] == "SIDM1"
+    assert out.loc["SYN-OLD", "reference_id"] == "SIDM3"
+    assert out.loc["NOPE", "match_method"] == "unmatched"

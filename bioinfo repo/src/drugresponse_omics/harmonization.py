@@ -131,6 +131,64 @@ def map_cell_lines(
     return out
 
 
+def map_names_tiered(
+    names: Iterable[str],
+    reference: pd.DataFrame,
+    *,
+    id_col: str,
+    tiers: list[tuple[str, str]],
+    source_label: str,
+) -> pd.DataFrame:
+    """Map free-text cell-line names to reference IDs using ordered name tiers.
+
+    ``tiers`` is a list of ``(column, kind)`` with kind ``exact`` (whole value),
+    ``prefix`` (text before the first '_', e.g. CCLE IDs ``HCC1143_BREAST``) or
+    ``list`` (semicolon/comma-separated synonyms). The first tier giving exactly one
+    reference ID wins; a tier with several IDs is recorded as ambiguous only if no later
+    tier resolves it. This prevents e.g. 'HCC1143' matching the matched-normal line
+    'HCC1143-BL' (CCLE ID 'HCC1143_MATCHED_NORMAL_TISSUE') when an exact name exists.
+    """
+    lookups: list[tuple[str, dict[str, set[str]]]] = []
+    for col, kind in tiers:
+        table: dict[str, set[str]] = {}
+        for rid, raw in zip(reference[id_col].astype(str), reference[col], strict=True):
+            if raw is None or (isinstance(raw, float) and pd.isna(raw)):
+                continue
+            if kind == "exact":
+                values = [raw]
+            elif kind == "prefix":
+                values = [str(raw).split("_")[0]]
+            elif kind == "list":
+                values = re.split(r"[;,]", str(raw))
+            else:
+                raise ValueError(f"Unknown tier kind {kind}")
+            for v in values:
+                key = normalize_cell_line_name(v)
+                if key:
+                    table.setdefault(key, set()).add(rid)
+        lookups.append((f"{col}:{kind}", table))
+
+    records = []
+    for name in dict.fromkeys(names):
+        key = normalize_cell_line_name(name)
+        method, rid, n = "unmatched", "", 0
+        first_ambiguous = None
+        for label, table in lookups:
+            hits = table.get(key, set())
+            if len(hits) == 1:
+                method, rid, n = label, next(iter(hits)), 1
+                break
+            if len(hits) > 1 and first_ambiguous is None:
+                first_ambiguous = (label, len(hits))
+        if not rid and first_ambiguous:
+            method, n = f"ambiguous({first_ambiguous[0]})", first_ambiguous[1]
+        records.append({"source": source_label, "source_id": name, "source_name": name,
+                        "reference_id": rid, "match_method": method, "n_candidates": n})
+    out = pd.DataFrame.from_records(records)
+    logger.info("%s name mapping: %s", source_label, out["match_method"].value_counts().to_dict())
+    return out
+
+
 def find_compound_records(
     compounds: pd.DataFrame,
     synonyms: Iterable[str],

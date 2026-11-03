@@ -1,23 +1,34 @@
-# Candidate drugs. Status "candidate" means NOT yet confirmed by the Phase 2 audit.
+# Study drugs. Status records the owner-approved selection after the Phase 2 audit.
 # Identifiers are resolved from each dataset's OWN compound annotation table at audit time;
 # the synonyms below are only used to locate candidate records, and every match is written
 # to results/tables/drug_mapping.csv for manual review.
 
 drugs:
   paclitaxel:
-    status: candidate
+    status: approved_2026-11-03
     mechanism: "Microtubule stabiliser (taxane)"
     pubchem_cid: 36314          # verify against GDSC/CTRP annotation during audit
     synonyms: ["Paclitaxel", "Taxol"]
-    gdsc2_drug_ids: []          # filled from GDSC2 annotation at audit time, never guessed
-    ctrp_master_cpd_ids: []
+    gdsc2_drug_ids: [1080]       # confirmed in GDSC2 r8.5 response table
+    ctrp_compounds: ["paclitaxel"]
+    ctrp_relation: "same compound"
+  epirubicin:
+    status: approved_2026-11-03   # replaces doxorubicin (no GDSC2 records)
+    mechanism: "Anthracycline; topoisomerase II poison / DNA intercalator"
+    pubchem_cid: 41867          # verify against annotation during audit
+    synonyms: ["Epirubicin", "Ellence", "Farmorubicin", "IMI-28"]
+    gdsc2_drug_ids: [1511]
+    # CTRP v2 has no epirubicin. Doxorubicin is the nearest same-class compound;
+    # replication is therefore WITHIN-CLASS, CROSS-COMPOUND (pending owner approval).
+    ctrp_compounds: ["doxorubicin"]
+    ctrp_relation: "class proxy (anthracycline): pending approval"
   doxorubicin:
-    status: candidate
+    status: excluded_2026-11-03   # no GDSC2 response records; GDSC1 only
     mechanism: "Anthracycline; topoisomerase II poison / DNA intercalator"
     pubchem_cid: 31703          # verify against GDSC/CTRP annotation during audit
     synonyms: ["Doxorubicin", "Adriamycin", "Doxorubicin hydrochloride"]
     gdsc2_drug_ids: []
-    ctrp_master_cpd_ids: []
+    ctrp_compounds: []
 
 # Alternatives evaluated in Phase 2 ONLY if a primary drug fails feasibility.
 # Chosen because they are standard breast-cancer chemotherapies with mechanisms
@@ -26,9 +37,6 @@ alternatives:
   docetaxel:
     mechanism: "Microtubule stabiliser (taxane)"
     synonyms: ["Docetaxel", "Taxotere"]
-  epirubicin:
-    mechanism: "Anthracycline"
-    synonyms: ["Epirubicin"]
   vinorelbine:
     mechanism: "Microtubule destabiliser (vinca alkaloid)"
     synonyms: ["Vinorelbine"]

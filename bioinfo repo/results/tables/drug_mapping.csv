@@ -1,0 +1,6 @@
+drug,dataset,compound_id,compound_name,matched_on,used,n_response_records
+paclitaxel,GDSC2,11,Paclitaxel,paclitaxel;taxol,False,0
+paclitaxel,GDSC2,1080,Paclitaxel,paclitaxel;taxol,True,958
+paclitaxel,CTRPv2,paclitaxel,paclitaxel,same compound,True,26913
+epirubicin,GDSC2,1511,Epirubicin,ellence;epirubicin;farmorubicin;imi28,True,958
+epirubicin,CTRPv2,doxorubicin,doxorubicin,class proxy (anthracycline): pending approval,True,27731

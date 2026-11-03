@@ -34,12 +34,13 @@ def _register(cfg, dataset: str, key: str, path: Path) -> None:
 def synthetic_project(tmp_path: Path):
     """A temporary project with SYNTHETIC raw files registered in its manifest.
 
-    Design (known ground truth for assertions):
-    * 30 SYNTHETIC breast lines (SYN01..SYN30) + 10 SYNTHETIC lung lines (SYN31..SYN40).
-    * DepMap expression exists for SYN01..SYN28 and all lung lines.
-    * GDSC2 drug 1001 'Paclitaxel' screened on all 40; drug 1002 'Doxorubicin' on SYN01..SYN12
-      (+ lung); one paclitaxel LN_IC50 is missing (SYN05).
-    * CTRP: paclitaxel on SYN01..SYN20 (+ SYN99 breast, not in DepMap); doxorubicin absent.
+    Ground truth used by the assertions in test_audit.py:
+    * CMP models SIDM00001..40: 1-30 tissue Breast, 31-40 Lung. Model 41 'SYN01-BL' is a
+      matched normal whose CCLE_ID prefix collides with SYN01 (must not steal the match).
+    * RNA-seq: models 1-28 from Broad; model 3 also Sanger; models 29-30 have none; lung all.
+    * GDSC2 drug 1080 on all 40 lines (SYN05 LN_IC50 missing); drug 1511 on 1-12 + lung.
+    * CTRP: paclitaxel on SYN01..SYN20 with 10 doses, SYN21 with only 4 doses (unusable),
+      SYN99 unknown; doxorubicin on SYN01..SYN10.
     """
     root = tmp_path / "proj"
     shutil.copytree(PROJECT_ROOT / "config", root / "config")
@@ -47,58 +48,62 @@ def synthetic_project(tmp_path: Path):
     raw = cfg.path("raw")
     rng = np.random.default_rng(0)
 
-    lines = [f"SYN{i:02d}" for i in range(1, 41)]
-    lineage = ["Breast"] * 30 + ["Lung"] * 10
-    model = pd.DataFrame({
-        "ModelID": [f"ACH-{i:06d}" for i in range(1, 41)],
-        "CellLineName": [f"SYN-{i:02d}" for i in range(1, 41)],
-        "StrippedCellLineName": lines,
-        "OncotreeLineage": lineage,
-        "SangerModelID": [f"SIDM{i:05d}" for i in range(1, 41)],
-        "COSMICID": [900000 + i for i in range(1, 41)],
-        "RRID": [f"CVCL_S{i:03d}" for i in range(1, 41)],
+    ids = [f"SIDM{i:05d}" for i in range(1, 42)]
+    names = [f"SYN{i:02d}" for i in range(1, 41)] + ["SYN01-BL"]
+    models = pd.DataFrame({
+        "model_id": ids, "model_name": names,
+        "tissue": ["Breast"] * 30 + ["Lung"] * 10 + ["Haematopoietic and Lymphoid"],
+        "CCLE_ID": [f"SYN{i:02d}_BREAST" for i in range(1, 31)]
+        + [f"SYN{i:02d}_LUNG" for i in range(31, 41)] + ["SYN01_MATCHED_NORMAL_TISSUE"],
+        "synonyms": [None] * 41,
     })
-    (raw / "depmap").mkdir(parents=True)
-    model.to_csv(raw / "depmap" / "Model.csv", index=False)
-    with_expr = model[(model.index < 28) | (model.index >= 30)]
-    expr = pd.DataFrame(rng.normal(size=(len(with_expr), 5)),
-                        columns=[f"SYNGENE{j} ({j})" for j in range(5)])
-    expr.insert(0, "ModelID", with_expr["ModelID"].to_numpy())
-    expr.to_csv(raw / "depmap" / "expr.csv", index=False)
+    (raw / "cmp").mkdir(parents=True)
+    models.to_csv(raw / "cmp" / "model_list.csv", index=False)
 
     rows = []
-    for i, _name in enumerate(lines, start=1):
-        tcga = "BRCA" if i <= 30 else "LUAD"
-        for did, dname in ((1001, "Paclitaxel"), (1002, "Doxorubicin")):
-            if did == 1002 and 12 < i <= 30:
+    for i in list(range(1, 29)) + list(range(31, 41)):
+        for j in range(5):
+            rows.append({"model_id": ids[i - 1], "gene_symbol": f"SYNGENE{j}",
+                         "ensembl_gene_id": f"ENSGSYN{j}", "rsem_tpm": float(rng.gamma(2, 5)),
+                         "data_source": "Broad"})
+            if i == 3:
+                rows.append({"model_id": ids[2], "gene_symbol": f"SYNGENE{j}",
+                             "ensembl_gene_id": f"ENSGSYN{j}", "rsem_tpm": 999.0,
+                             "data_source": "Sanger"})
+    rz = raw / "cmp" / "rnaseq.zip"
+    with zipfile.ZipFile(rz, "w") as zf:
+        zf.writestr("rnaseq_SYN.csv", pd.DataFrame(rows).to_csv(index=False))
+
+    g = []
+    for i in range(1, 41):
+        for did, dname in ((1080, "Paclitaxel"), (1511, "Epirubicin")):
+            if did == 1511 and 12 < i <= 30:
                 continue
-            val = np.nan if (did == 1001 and i == 5) else rng.normal()
-            rows.append({"COSMIC_ID": 900000 + i, "CELL_LINE_NAME": f"SYN-{i:02d}",
-                         "SANGER_MODEL_ID": f"SIDM{i:05d}", "TCGA_DESC": tcga,
-                         "DRUG_ID": did, "DRUG_NAME": dname, "LN_IC50": val,
-                         "AUC": rng.uniform()})
+            g.append({"COSMIC_ID": 900000 + i, "CELL_LINE_NAME": names[i - 1],
+                      "SANGER_MODEL_ID": ids[i - 1], "TCGA_DESC": "BRCA" if i <= 30 else "LUAD",
+                      "DRUG_ID": did, "DRUG_NAME": dname,
+                      "LN_IC50": np.nan if (did == 1080 and i == 5) else rng.normal(),
+                      "AUC": rng.uniform(), "MIN_CONC": 0.001, "MAX_CONC": 1.0})
     (raw / "gdsc2").mkdir(parents=True)
-    pd.DataFrame(rows).to_csv(raw / "gdsc2" / "fitted.csv", index=False)
-    pd.DataFrame({"DRUG_ID": [1001, 1002, 1003], "DRUG_NAME": ["Paclitaxel", "Doxorubicin",
-                                                               "Docetaxel"],
-                  "SYNONYMS": ["Taxol", "Adriamycin", ""]}).to_csv(
+    pd.DataFrame(g).to_csv(raw / "gdsc2" / "fitted.csv", index=False)
+    pd.DataFrame({"DRUG_ID": [1080, 1511, 133], "DRUG_NAME": ["Paclitaxel", "Epirubicin",
+                                                              "Doxorubicin"],
+                  "SYNONYMS": ["Taxol", "Ellence", "Adriamycin"]}).to_csv(
         raw / "gdsc2" / "compounds.csv", index=False)
 
-    ccl = pd.DataFrame({"master_ccl_id": list(range(1, 21)) + [99],
-                        "ccl_name": [f"SYN{i:02d}" for i in range(1, 21)] + ["SYN99"],
-                        "ccle_primary_site": ["breast"] * 21})
-    exp = pd.DataFrame({"experiment_id": range(1, 22), "master_ccl_id": ccl["master_ccl_id"]})
-    cpd = pd.DataFrame({"master_cpd_id": [501, 502], "cpd_name": ["paclitaxel", "vorinostat"]})
-    curves = pd.DataFrame({"experiment_id": range(1, 22), "master_cpd_id": 501,
-                           "area_under_curve": rng.uniform(5, 15, 21)})
+    c = []
+    doses = np.linspace(-2, 1, 10)
+    for drug, lines in (("paclitaxel", [f"SYN{i:02d}" for i in range(1, 21)] + ["SYN99"]),
+                        ("doxorubicin", [f"SYN{i:02d}" for i in range(1, 11)])):
+        for line in lines:
+            for d in doses:
+                c.append({"cell_line": line, "drug": drug, "replicate": 1, "dose": d,
+                          "response": float(rng.uniform())})
+    for d in doses[:4]:
+        c.append({"cell_line": "SYN21", "drug": "paclitaxel", "replicate": 1, "dose": d,
+                  "response": 0.5})
     (raw / "ctrp").mkdir(parents=True)
-    zpath = raw / "ctrp" / "ctrp.zip"
-    with zipfile.ZipFile(zpath, "w") as zf:
-        for name, df in (("v20.data.curves_post_qc.txt", curves),
-                         ("v20.meta.per_experiment.txt", exp),
-                         ("v20.meta.per_cell_line.txt", ccl),
-                         ("v20.meta.per_compound.txt", cpd)):
-            zf.writestr(f"CTRPv2/{name}", df.to_csv(sep="\t", index=False))
+    pd.DataFrame(c).to_csv(raw / "ctrp" / "replicates.csv", index=False)
 
     (raw / "geo").mkdir(parents=True)
     geo = raw / "geo" / "GSE_SYNTH_series_matrix.txt.gz"
@@ -117,10 +122,10 @@ def synthetic_project(tmp_path: Path):
     with gzip.open(geo, "wt") as fh:
         fh.write(header + "\n")
 
-    _register(cfg, "depmap", "model_metadata", raw / "depmap" / "Model.csv")
-    _register(cfg, "depmap", "expression_tpm_log1p", raw / "depmap" / "expr.csv")
+    _register(cfg, "cell_model_passports", "model_list", raw / "cmp" / "model_list.csv")
+    _register(cfg, "cell_model_passports", "rnaseq_all", rz)
     _register(cfg, "gdsc2", "fitted_dose_response", raw / "gdsc2" / "fitted.csv")
     _register(cfg, "gdsc2", "screened_compounds", raw / "gdsc2" / "compounds.csv")
-    _register(cfg, "ctrp_v2", "expanded_dataset", zpath)
+    _register(cfg, "ctrp_v2", "raw_replicates", raw / "ctrp" / "replicates.csv")
     _register(cfg, "gse25065", "series_matrix", geo)
     return cfg
