@@ -58,14 +58,20 @@ def single_sample_scores(expr_sym: pd.DataFrame, sets: dict[str, list[str]],
     Sets with fewer than ``min_size`` or more than ``max_size`` members present are skipped.
     """
     pct = expr_sym.rank(axis=1, method="average", pct=True)
-    cols = {g: i for i, g in enumerate(expr_sym.columns)}
+    return scores_from_percentiles(pct, sets, min_size, max_size)
+
+
+def scores_from_percentiles(pct: pd.DataFrame, sets: dict[str, list[str]],
+                            min_size: int = MIN_SIZE, max_size: int = MAX_SIZE) -> pd.DataFrame:
+    """Set scores from a precomputed within-sample percentile matrix (reused in resampling)."""
+    cols = {g: i for i, g in enumerate(pct.columns)}
     arr = pct.to_numpy(float)
     out = {}
     for name, genes in sets.items():
         idx = [cols[g] for g in genes if g in cols]
         if min_size <= len(idx) <= max_size:
             out[name] = arr[:, idx].mean(axis=1) - 0.5
-    return pd.DataFrame(out, index=expr_sym.index)
+    return pd.DataFrame(out, index=pct.index)
 
 
 def prerank(rank: pd.Series, sets: dict[str, list[str]], seed: int) -> pd.DataFrame:

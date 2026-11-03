@@ -62,3 +62,13 @@ def test_mannwhitney_matches_scipy():
     res = mannwhitney_many(X, a, b)
     r = stats.mannwhitneyu(X.loc[a, "SYNG3"], X.loc[b, "SYNG3"])
     assert res.loc["SYNG3", "p_value"] == pytest.approx(r.pvalue)
+
+
+def test_spearman_matrix_matches_spearman_many():
+    from drugresponse_omics.statistics import spearman_matrix
+
+    X, y = _data()
+    fast = spearman_matrix(X.to_numpy(), np.column_stack([y, -y]))
+    slow = spearman_many(X, y)["rho"].to_numpy()
+    np.testing.assert_allclose(fast[:, 0], slow, atol=1e-12)
+    np.testing.assert_allclose(fast[:, 1], -slow, atol=1e-12)

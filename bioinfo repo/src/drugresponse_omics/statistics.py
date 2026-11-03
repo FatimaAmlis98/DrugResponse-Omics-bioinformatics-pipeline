@@ -26,7 +26,20 @@ def bh_fdr(p: np.ndarray | pd.Series) -> np.ndarray:
 
 
 def _rank_matrix(x: np.ndarray) -> np.ndarray:
-    return np.apply_along_axis(stats.rankdata, 0, x)
+    return stats.rankdata(x, axis=0)
+
+
+def spearman_matrix(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
+    """Spearman ρ between every column of X (n × p) and every column of Y (n × k) → p × k.
+
+    Fast path for resampling (no p-values). Constant columns give NaN.
+    """
+    rx = _rank_matrix(np.asarray(X, float))
+    ry = _rank_matrix(np.asarray(Y, float).reshape(len(X), -1))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rx = (rx - rx.mean(0)) / rx.std(0)
+        ry = (ry - ry.mean(0)) / ry.std(0)
+    return rx.T @ ry / len(X)
 
 
 def spearman_many(X: pd.DataFrame, y: pd.Series) -> pd.DataFrame:
