@@ -1,8 +1,8 @@
 """Command-line interface.
 
-    python -m drug_memory_atlas.cli audit GSE145356 GSE279162
-    python -m drug_memory_atlas.cli download --dataset GSE145356
-    python -m drug_memory_atlas.cli harmonize --dataset GSE145356
+python -m drug_memory_atlas.cli audit GSE145356 GSE279162
+python -m drug_memory_atlas.cli download --dataset GSE145356
+python -m drug_memory_atlas.cli harmonize --dataset GSE145356
 """
 
 from __future__ import annotations
@@ -113,5 +113,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
-

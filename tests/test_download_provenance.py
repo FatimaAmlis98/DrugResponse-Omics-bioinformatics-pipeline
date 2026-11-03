@@ -58,8 +58,13 @@ def test_download_verifies_and_records(server, tmp_path):
     payload = b"x" * 5000
     (root / "f.txt").write_bytes(payload)
     ledger = tmp_path / "ledger.jsonl"
-    res = download(f"{base}/f.txt", tmp_path / "out", expected_sha256=hashlib.sha256(payload).hexdigest(),
-                   ledger=ledger, source_id="TEST1")
+    res = download(
+        f"{base}/f.txt",
+        tmp_path / "out",
+        expected_sha256=hashlib.sha256(payload).hexdigest(),
+        ledger=ledger,
+        source_id="TEST1",
+    )
     assert res.downloaded and res.path.read_bytes() == payload
     rec = read_ledger(ledger)[0]
     assert rec["source_ids"] == ["TEST1"] and rec["output_sha256"] == res.sha256

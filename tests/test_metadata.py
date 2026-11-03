@@ -53,8 +53,12 @@ def test_unmatched_sample_is_an_error():
 
 
 def test_ambiguous_sample_is_an_error():
-    cfg = {"conditions": {"a": {"match_title": "x", "condition_class": "vehicle"},
-                          "b": {"match_title": "x", "condition_class": "vehicle"}}}
+    cfg = {
+        "conditions": {
+            "a": {"match_title": "x", "condition_class": "vehicle"},
+            "b": {"match_title": "x", "condition_class": "vehicle"},
+        }
+    }
     with pytest.raises(MappingError):
         map_conditions(pd.DataFrame({"accession": ["G1"], "title": ["x"]}), "S", cfg)
 
@@ -67,14 +71,16 @@ def test_duplicate_sample_ids_rejected():
 
 def test_withdrawal_duration_only_for_post_withdrawal():
     with pytest.raises(ValidationError):
-        SampleMetadata(study_id="s", sample_id="x", condition="c", condition_class="vehicle",
-                       withdrawal_duration_days=14)
+        SampleMetadata(
+            study_id="s", sample_id="x", condition="c", condition_class="vehicle", withdrawal_duration_days=14
+        )
 
 
 def test_negative_durations_rejected():
     with pytest.raises(ValidationError):
-        SampleMetadata(study_id="s", sample_id="x", condition="c", condition_class="on_treatment",
-                       treatment_duration_days=-1)
+        SampleMetadata(
+            study_id="s", sample_id="x", condition="c", condition_class="on_treatment", treatment_duration_days=-1
+        )
 
 
 @pytest.mark.parametrize("acc", ["GSE145356", "GSE279162"])

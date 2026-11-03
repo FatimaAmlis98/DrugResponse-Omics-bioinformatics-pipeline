@@ -65,5 +65,12 @@ def assign_clones(lineage: sp.csr_matrix, names: list[str], min_umi: int = 2, mi
         second[i] = vals[order[1]] if len(vals) > 1 else 0
     status = np.where(top < min_umi, "none", np.where(top >= min_ratio * second, "assigned", "ambiguous"))
     clone = np.where(status == "assigned", np.array(names + [""], dtype=object)[top_id], None)
-    return pd.DataFrame({"clone_id": clone, "clone_status": status, "clone_top_umi": top,
-                         "clone_second_umi": second, "clone_n_barcodes": n_bc})
+    return pd.DataFrame(
+        {
+            "clone_id": clone,
+            "clone_status": status,
+            "clone_top_umi": top,
+            "clone_second_umi": second,
+            "clone_n_barcodes": n_bc,
+        }
+    )

@@ -47,8 +47,15 @@ def flag_low_quality(
         out.loc[idx, "high_counts"] = np.log1p(o.total_counts) > hc
         out.loc[idx, "low_genes"] = np.log1p(o.n_genes) < lg
         out.loc[idx, "high_mito"] = o.pct_mito > hm
-        thresholds.append({sample_col: s, "min_counts": float(np.expm1(lc)), "max_counts": float(np.expm1(hc)),
-                           "min_genes": float(np.expm1(lg)), "max_pct_mito": float(hm)})
+        thresholds.append(
+            {
+                sample_col: s,
+                "min_counts": float(np.expm1(lc)),
+                "max_counts": float(np.expm1(hc)),
+                "min_genes": float(np.expm1(lg)),
+                "max_pct_mito": float(hm),
+            }
+        )
     out["qc_pass"] = ~out[["low_counts", "low_genes", "high_counts", "high_mito"]].any(axis=1)
     out.attrs["thresholds"] = pd.DataFrame(thresholds)
     return out
@@ -58,13 +65,15 @@ def qc_summary(obs: pd.DataFrame, flags: pd.DataFrame, sample_col: str = "sample
     """Cells before/after filtering and removals by reason, per sample."""
     df = flags.join(obs[[sample_col]])
     g = df.groupby(sample_col, observed=True)
-    summ = pd.DataFrame({
-        "cells_before": g.size(),
-        "removed_low_counts": g.low_counts.sum(),
-        "removed_low_genes": g.low_genes.sum(),
-        "removed_high_counts": g.high_counts.sum(),
-        "removed_high_mito": g.high_mito.sum(),
-        "cells_after": g.qc_pass.sum(),
-    })
+    summ = pd.DataFrame(
+        {
+            "cells_before": g.size(),
+            "removed_low_counts": g.low_counts.sum(),
+            "removed_low_genes": g.low_genes.sum(),
+            "removed_high_counts": g.high_counts.sum(),
+            "removed_high_mito": g.high_mito.sum(),
+            "cells_after": g.qc_pass.sum(),
+        }
+    )
     summ["fraction_retained"] = summ.cells_after / summ.cells_before
     return summ

@@ -78,12 +78,14 @@ def test_assign_clones_rules():
 def test_qc_flags_are_per_sample():
     rng = np.random.default_rng(3)
     # sample s2 is sequenced 10x deeper; a universal threshold would remove all of s1
-    obs = pd.DataFrame({
-        "sample_id": ["s1"] * 200 + ["s2"] * 200,
-        "total_counts": np.r_[rng.lognormal(7, 0.2, 200), rng.lognormal(9.3, 0.2, 200)],
-        "n_genes": np.r_[rng.lognormal(6, 0.2, 200), rng.lognormal(7.5, 0.2, 200)],
-        "pct_mito": rng.uniform(1, 5, 400),
-    })
+    obs = pd.DataFrame(
+        {
+            "sample_id": ["s1"] * 200 + ["s2"] * 200,
+            "total_counts": np.r_[rng.lognormal(7, 0.2, 200), rng.lognormal(9.3, 0.2, 200)],
+            "n_genes": np.r_[rng.lognormal(6, 0.2, 200), rng.lognormal(7.5, 0.2, 200)],
+            "pct_mito": rng.uniform(1, 5, 400),
+        }
+    )
     obs.loc[0, "pct_mito"] = 60
     obs.loc[1, "total_counts"] = 5
     flags = flag_low_quality(obs)
@@ -91,3 +93,26 @@ def test_qc_flags_are_per_sample():
     summ = qc_summary(obs, flags)
     assert (summ.fraction_retained > 0.95).all()
     assert set(flags.attrs["thresholds"].sample_id) == {"s1", "s2"}
+
+
+def test_downsample_exact_depth_and_drops_shallow_cells():
+    from drug_memory_atlas.preprocessing.normalization import downsample_cells
+
+    X = sp.csr_matrix(np.array([[10, 5, 0], [1, 1, 0], [0, 3, 30]]))
+    Y, keep = downsample_cells(X, 6, np.random.default_rng(0))
+    assert list(keep) == [True, False, True]
+    assert (np.asarray(Y.sum(1)).ravel() == 6).all()
+    assert (Y.toarray() <= X.toarray()[keep]).all()
+    with pytest.raises(ValueError):
+        downsample_cells(sp.csr_matrix(np.array([[0.5, 2.0]])), 1, np.random.default_rng(0))
+
+
+def test_clone_bootstrap_interval_covers_truth():
+    from drug_memory_atlas.analysis.lineage import clone_bootstrap_shares
+
+    rng = np.random.default_rng(4)
+    means = {k: float(i) for i, k in enumerate("ABCDEFGH")}
+    x0, c0 = _cells(means, dict.fromkeys("ABCDEFGH", 20), rng)
+    x1, c1 = _cells({k: v + 2 for k, v in means.items()}, dict.fromkeys("ABCDEFGH", 20), rng)
+    ci = clone_bootstrap_shares(x0, c0, x1, c1, 100, rng)
+    assert ci.loc[0.025, "within_lineage"] <= 1.0 <= ci.loc[0.975, "within_lineage"] + 1e-9

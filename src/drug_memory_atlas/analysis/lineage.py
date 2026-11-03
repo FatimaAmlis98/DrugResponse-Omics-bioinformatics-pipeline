@@ -31,8 +31,12 @@ def diversity(freqs: pd.Series) -> dict[str, float]:
     p = freqs.to_numpy()
     p = p[p > 0]
     shannon = float(-(p * np.log(p)).sum())
-    return {"n_clones": int(p.size), "shannon": shannon, "effective_clones": float(np.exp(shannon)),
-            "top_clone_fraction": float(p.max())}
+    return {
+        "n_clones": int(p.size),
+        "shannon": shannon,
+        "effective_clones": float(np.exp(shannon)),
+        "top_clone_fraction": float(p.max()),
+    }
 
 
 def decompose_shift(
@@ -80,3 +84,47 @@ def vector_shares(dec: pd.DataFrame) -> dict[str, float]:
     if tt == 0:
         raise ValueError("zero total shift")
     return {k: float(dec[k].to_numpy() @ t / tt) for k in ["selection", "within_lineage", "remainder"]}
+
+
+def clone_bootstrap_shares(
+    x0: pd.DataFrame,
+    c0: pd.Series,
+    x1: pd.DataFrame,
+    c1: pd.Series,
+    n_boot: int,
+    rng: np.random.Generator,
+    min_cells: int = 3,
+    quantiles: tuple[float, float] = (0.025, 0.975),
+) -> pd.DataFrame:
+    """Percentile intervals for vector_shares, resampling shared clones with replacement.
+
+    Each drawn clone keeps all of its cells in both conditions; duplicates are relabelled so they
+    count as separate clones. This reflects clone-sampling variability only, not biological
+    replication.
+    """
+    c0 = c0.reset_index(drop=True)
+    c1 = c1.reset_index(drop=True)
+    x0 = x0.reset_index(drop=True)
+    x1 = x1.reset_index(drop=True)
+    n0, n1 = c0.value_counts(), c1.value_counts()
+    shared = np.array(sorted(set(n0.index[n0 >= min_cells]) & set(n1.index[n1 >= min_cells])), dtype=object)
+    if shared.size == 0:
+        raise ValueError("no shared clones to resample")
+    idx0 = {k: np.flatnonzero(c0.to_numpy() == k) for k in shared}
+    idx1 = {k: np.flatnonzero(c1.to_numpy() == k) for k in shared}
+    draws = []
+    for _ in range(n_boot):
+        pick = rng.choice(shared, size=shared.size, replace=True)
+        i0 = np.concatenate([idx0[k] for k in pick])
+        i1 = np.concatenate([idx1[k] for k in pick])
+        lab0 = np.concatenate([[f"{k}#{j}"] * len(idx0[k]) for j, k in enumerate(pick)])
+        lab1 = np.concatenate([[f"{k}#{j}"] * len(idx1[k]) for j, k in enumerate(pick)])
+        d = decompose_shift(
+            x0.iloc[i0].reset_index(drop=True),
+            pd.Series(lab0, dtype=object),
+            x1.iloc[i1].reset_index(drop=True),
+            pd.Series(lab1, dtype=object),
+            min_cells,
+        )
+        draws.append(vector_shares(d))
+    return pd.DataFrame(draws).quantile(list(quantiles))
