@@ -1,0 +1,108 @@
+# Dataset registry. Each file entry is downloaded by `drugresponse-omics acquire`.
+#
+# IMPORTANT: URLs marked `verified: false` were assembled from official documentation
+# and published file-naming conventions but have NOT yet been reached from this
+# environment (network policy blocked the hosts on 2026-11-03). The acquisition
+# module records the HTTP outcome of every attempt; nothing downstream runs on a
+# file that is absent from data/manifest.csv.
+
+datasets:
+  gdsc2:
+    role: discovery_response
+    provider: "Wellcome Sanger Institute — Genomics of Drug Sensitivity in Cancer"
+    homepage: https://www.cancerrxgene.org/
+    release: "8.5 (October 2023)"
+    license: "GDSC terms (cancerrxgene.org/legal): non-commercial research and education use; do not redistribute raw files."
+    files:
+      fitted_dose_response:
+        url: https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/GDSC2_fitted_dose_response_27Oct23.xlsx
+        dest: gdsc2/GDSC2_fitted_dose_response_27Oct23.xlsx
+        verified: false
+      screened_compounds:
+        url: https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/screened_compounds_rel_8.5.csv
+        dest: gdsc2/screened_compounds_rel_8.5.csv
+        verified: false
+      cell_line_details:
+        url: https://cog.sanger.ac.uk/cancerrxgene/GDSC_release8.5/Cell_Lines_Details.xlsx
+        dest: gdsc2/Cell_Lines_Details.xlsx
+        verified: false
+
+  cell_model_passports:
+    role: identifier_mapping
+    provider: "Wellcome Sanger Institute — Cell Model Passports"
+    homepage: https://cellmodelpassports.sanger.ac.uk/
+    release: "latest at download time (recorded in manifest)"
+    license: "Cell Model Passports terms of use; check before redistribution."
+    files:
+      model_list:
+        url: https://cog.sanger.ac.uk/cmp/download/model_list_latest.csv.gz
+        dest: cmp/model_list_latest.csv.gz
+        verified: false
+
+  depmap:
+    role: discovery_expression
+    provider: "Broad Institute — DepMap / CCLE"
+    homepage: https://depmap.org/portal/data_page/
+    # The release is pinned here once the file listing is reachable. The download
+    # listing (CSV of release/filename/signed URL) is served by the API below.
+    release: "PIN_AT_PHASE_2"
+    listing_url: https://depmap.org/portal/api/download/files
+    license: "DepMap-generated data generally CC BY 4.0; confirm per-file terms on the download panel."
+    files:
+      model_metadata:
+        filename_pattern: "^Model\\.csv$"
+        dest: depmap/Model.csv
+        verified: false
+      expression_tpm_log1p:
+        # File name changed across releases; resolved from the listing by pattern.
+        filename_pattern: "^OmicsExpression.*(ProteinCoding|TPMLogp1).*\\.csv$"
+        dest: depmap/OmicsExpressionProteinCodingGenesTPMLogp1.csv
+        verified: false
+
+  ctrp_v2:
+    role: replication_response
+    provider: "Broad Institute — Cancer Therapeutics Response Portal v2 (NCI CTD²)"
+    homepage: https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/
+    release: "CTRPv2.0 2015 expanded dataset"
+    license: "NCI CTD² Network public data; cite Rees et al. 2016 and Seashore-Ludlow et al. 2015."
+    files:
+      expanded_dataset:
+        url: https://ctd2-data.nci.nih.gov/Public/Broad/CTRPv2.0_2015_ctd2_ExpandedDataset/CTRPv2.0_2015_ctd2_ExpandedDataset.zip
+        dest: ctrp/CTRPv2.0_2015_ctd2_ExpandedDataset.zip
+        verified: false
+
+  gse25065:
+    role: clinical_validation
+    provider: "NCBI GEO"
+    homepage: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE25065
+    release: "GEO series matrix"
+    license: "NCBI GEO public data; cite Hatzis et al. 2011 (JAMA)."
+    files:
+      series_matrix:
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE25nnn/GSE25065/matrix/GSE25065_series_matrix.txt.gz
+        dest: geo/GSE25065_series_matrix.txt.gz
+        verified: false
+
+  gse20271:
+    role: clinical_validation
+    provider: "NCBI GEO"
+    homepage: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE20271
+    release: "GEO series matrix"
+    license: "NCBI GEO public data; cite Tabchy et al. 2010."
+    files:
+      series_matrix:
+        url: https://ftp.ncbi.nlm.nih.gov/geo/series/GSE20nnn/GSE20271/matrix/GSE20271_series_matrix.txt.gz
+        dest: geo/GSE20271_series_matrix.txt.gz
+        verified: false
+
+  gpl96:
+    role: probe_annotation
+    provider: "NCBI GEO — Affymetrix HG-U133A annotation"
+    homepage: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GPL96
+    release: "GEO annot file"
+    license: "NCBI GEO public data."
+    files:
+      annotation:
+        url: https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL96nnn/GPL96/annot/GPL96.annot.gz
+        dest: geo/GPL96.annot.gz
+        verified: false

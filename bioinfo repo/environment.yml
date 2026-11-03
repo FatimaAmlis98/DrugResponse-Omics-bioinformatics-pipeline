@@ -1,0 +1,29 @@
+# Conda alternative to the venv used during development.
+# Exact versions used during development are pinned in requirements-lock.txt.
+name: drugresponse-omics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - pip
+  - pandas>=2.2
+  - numpy>=1.26
+  - scipy>=1.11
+  - statsmodels>=0.14
+  - scikit-learn>=1.4
+  - matplotlib>=3.8
+  - seaborn>=0.13
+  - requests>=2.31
+  - pyyaml>=6.0
+  - openpyxl>=3.1
+  - pytest>=8
+  - snakemake>=8
+  - jupyter
+  - pip:
+      - GEOparse>=2.0
+      - gseapy>=1.1
+      - mygene>=3.2
+      - requests-cache>=1.2
+      - ruff>=0.5
+      - -e .

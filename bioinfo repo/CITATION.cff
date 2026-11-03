@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below. No peer-reviewed article describing it exists yet."
+title: "DrugResponse-Omics: a reproducible framework for breast cancer drug-response biomarker discovery, cross-screen replication and clinical transportability assessment"
+type: software
+version: 0.1.0.dev0
+date-released: 2026-11-03
+license: MIT
+authors:
+  - name: "DrugResponse-Omics contributors"
+repository-code: "https://github.com/FatimaAmlis98/DrugResponse-Omics-bioinformatics-pipeline"
+keywords:
+  - pharmacogenomics
+  - breast cancer
+  - drug response
+  - biomarker reproducibility

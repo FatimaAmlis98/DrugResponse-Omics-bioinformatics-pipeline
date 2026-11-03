@@ -1,0 +1,61 @@
+# ---- Data: never commit raw or large derived data ----
+data/raw/*
+data/processed/*
+data/external/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+*.h5
+*.hdf5
+*.parquet
+*.feather
+*.pkl
+*.gz
+*.zip
+*.xlsx
+!results/tables/*.xlsx
+*.CEL
+*.cel
+
+# Download / HTTP caches
+.cache/
+*.sqlite
+http_cache*
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- Environments ----
+.venv/
+venv/
+env/
+.conda/
+
+# ---- Workflow ----
+.snakemake/
+logs/
+tmp/
+*.tmp
+
+# ---- Credentials / secrets ----
+.env
+.env.*
+*.pem
+*.key
+secrets*.yaml
+credentials*
+.netrc
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,57 @@
+# DrugResponse-Omics
+
+An open, provenance-tracked Python workflow for breast cancer drug-response association analysis. It covers cross-screen replication (GDSC2 → CTRP v2) and fixed-signature transport to neoadjuvant clinical cohorts (GEO).
+
+> **Project status (2026-11-03): Phases 0–1 complete, Phase 2 blocked.**
+> The data hosts are blocked by the current execution environment's network policy, so **no analysis has been run on real data and this repository contains no scientific results yet.** See [`results/reports/data_feasibility_report.md`](results/reports/data_feasibility_report.md).
+
+## Research focus (provisional, pending approval)
+The literature review ([`docs/literature_review.md`](docs/literature_review.md)) found that gene-level drug-response biomarker discovery and replication in breast cancer cell lines has already been done (e.g. Safikhani 2017). The proposed contribution is therefore a **pre-registered comparison of gene-level vs pathway-level reproducibility** with explicit handling of shared cell lines, plus a regimen-aware clinical transport analysis. See [`docs/research_gap_assessment.md`](docs/research_gap_assessment.md) and [`docs/final_research_protocol.md`](docs/final_research_protocol.md).
+
+## Data sources
+
+| Role | Resource |
+|---|---|
+| Discovery response | GDSC2 release 8.5 |
+| Expression | DepMap / CCLE (release pinned at audit) |
+| Replication response | CTRP v2 (2015) |
+| Clinical cohorts | GSE25065, GSE20271 (Affymetrix HG-U133A) |
+
+Raw data are **not** redistributed; see [`data/README.md`](data/README.md) for licences.
+
+## Install
+```bash
+cd "bioinfo repo"
+python3.11 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+```
+
+## Use
+```bash
+.venv/bin/drugresponse-omics acquire          # download + register in data/manifest.csv
+.venv/bin/drugresponse-omics acquire --allow-large
+.venv/bin/drugresponse-omics manifest
+.venv/bin/drugresponse-omics audit            # Phase 2 tables -> results/tables/
+.venv/bin/pytest -q                           # tests (synthetic data only)
+```
+
+## Layout
+```
+config/      project, drug and dataset configuration
+data/        raw/processed/external (git-ignored) + manifest
+src/drugresponse_omics/   package (acquisition, data_manifest, harmonization, audit, cli)
+tests/       unit + synthetic end-to-end tests
+docs/        reports, literature review, protocol
+results/     tables, figures, reports
+scripts/     one-off build scripts (e.g. literature table)
+manuscript/  written only from completed analyses
+```
+
+## Principles
+- No number appears in a report unless the code computed it from a file listed in the manifest.
+- Validation data are never read by discovery steps.
+- Cross-screen replication on shared cell lines is not described as independent validation.
+- Cell-line findings are not described as clinically validated.
+
+## Licence
+MIT for the code; third-party data keep their own terms. See `CITATION.cff` for how to cite.

@@ -1,0 +1,43 @@
+# Candidate drugs. Status "candidate" means NOT yet confirmed by the Phase 2 audit.
+# Identifiers are resolved from each dataset's OWN compound annotation table at audit time;
+# the synonyms below are only used to locate candidate records, and every match is written
+# to results/tables/drug_mapping.csv for manual review.
+
+drugs:
+  paclitaxel:
+    status: candidate
+    mechanism: "Microtubule stabiliser (taxane)"
+    pubchem_cid: 36314          # verify against GDSC/CTRP annotation during audit
+    synonyms: ["Paclitaxel", "Taxol"]
+    gdsc2_drug_ids: []          # filled from GDSC2 annotation at audit time, never guessed
+    ctrp_master_cpd_ids: []
+  doxorubicin:
+    status: candidate
+    mechanism: "Anthracycline; topoisomerase II poison / DNA intercalator"
+    pubchem_cid: 31703          # verify against GDSC/CTRP annotation during audit
+    synonyms: ["Doxorubicin", "Adriamycin", "Doxorubicin hydrochloride"]
+    gdsc2_drug_ids: []
+    ctrp_master_cpd_ids: []
+
+# Alternatives evaluated in Phase 2 ONLY if a primary drug fails feasibility.
+# Chosen because they are standard breast-cancer chemotherapies with mechanisms
+# related to the primary drugs; their inclusion is not a commitment.
+alternatives:
+  docetaxel:
+    mechanism: "Microtubule stabiliser (taxane)"
+    synonyms: ["Docetaxel", "Taxotere"]
+  epirubicin:
+    mechanism: "Anthracycline"
+    synonyms: ["Epirubicin"]
+  vinorelbine:
+    mechanism: "Microtubule destabiliser (vinca alkaloid)"
+    synonyms: ["Vinorelbine"]
+  gemcitabine:
+    mechanism: "Nucleoside analogue"
+    synonyms: ["Gemcitabine"]
+  cisplatin:
+    mechanism: "Platinum DNA cross-linker"
+    synonyms: ["Cisplatin"]
+  "5-fluorouracil":
+    mechanism: "Antimetabolite"
+    synonyms: ["5-Fluorouracil", "Fluorouracil", "5-FU"]
