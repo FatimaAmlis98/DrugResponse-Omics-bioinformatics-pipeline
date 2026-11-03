@@ -167,9 +167,7 @@ def main() -> int:
         d = decompose_shift(x0, c0, x1, c1, PARAMS["min_cells_per_clone"])
         shares = vector_shares(d) if d.n_shared_clones.iloc[0] > 0 else {}
         ci = (
-            clone_bootstrap(
-                x0, c0.fillna(""), x1, c1.fillna(""), PARAMS["n_boot"], rng, PARAMS["min_cells_per_clone"]
-            )
+            clone_bootstrap(x0, c0.fillna(""), x1, c1.fillna(""), PARAMS["n_boot"], rng, PARAMS["min_cells_per_clone"])
             if shares
             else None
         )

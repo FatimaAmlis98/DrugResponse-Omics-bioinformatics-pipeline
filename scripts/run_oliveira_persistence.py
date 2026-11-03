@@ -118,7 +118,7 @@ def main() -> int:
 
     par = np.flatnonzero(cond == "parental")
     half = rng.permutation(par)[: len(par) // 2]
-    rows, dec_rows, gene_tables = [], [], []
+    rows, dec_rows, gene_tables, full_tables = [], [], [], []
     for d in drugs:
         k_par, k_und, k_exp = "parental", f"{d}|under_drug", f"{d}|expansion"
         m = {k: cond == k for k in (k_par, k_und, k_exp)}
@@ -152,6 +152,7 @@ def main() -> int:
             }
         )
         gene_tables.append(pd.DataFrame({"gene": genes[resp], "beta_treat": bt[resp], "beta_wd": bw[resp], "drug": d}))
+        full_tables.append(pd.DataFrame({"gene": genes, "beta_treat": bt, "beta_wd": bw, "drug": d}))
         # selection vs within-lineage for parental -> under_drug and parental -> expansion
         X = pd.DataFrame(expr, columns=genes)
         for k_to in (k_und, k_exp):
@@ -178,6 +179,7 @@ def main() -> int:
     pd.DataFrame(rows).to_csv(OUT / "persistence_by_drug.csv", index=False)
     pd.DataFrame(dec_rows).to_csv(OUT / "decomposition_summary.csv", index=False)
     pd.concat(gene_tables).to_csv(OUT / "persistence_genes.csv.gz", index=False)
+    pd.concat(full_tables).to_csv(OUT / "full_effects.csv.gz", index=False)
     (OUT / "run_parameters.json").write_text(json.dumps({"batch": BATCH, "parameters": PARAMS}, indent=2))
     for p in OUT.iterdir():
         if p.suffix in {".csv", ".gz", ".json"}:
