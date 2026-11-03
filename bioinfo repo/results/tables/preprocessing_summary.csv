@@ -1,0 +1,25 @@
+step,value,note
+breast_models_in_cmp,82,
+breast_models_with_rnaseq,72,Broad=68; Sanger=4
+expression_genes_input,41148,
+expression_with_cmp_annotation,37090,
+expression_with_hgnc_symbol,37090,
+expression_protein_coding_proxy,18858,
+expression_complete_in_all_models,18828,
+expression_unique_symbols,18828,
+expression_scale_check_median_tpm_sum,982760,median per-model sum of 2^x-1 over ALL genes; ~1e6 confirms log2(TPM+1)
+expression_scale_check_max_log2tpm,15.34,retained genes
+expression_models_qc_flagged,6,SIDM01430;SIDM01441;SIDM01592;SIDM01701;SIDM01835;SIDM01837
+paclitaxel_gdsc2_models,49,
+paclitaxel_gdsc2_ic50_above_max_conc,20,
+paclitaxel_ctrp_models,34,paclitaxel
+paclitaxel_ctrp_shared_range_log10_uM,-2.70..-1.00,median CTRP doses in range: 6
+paclitaxel_ctrp_median_replicate_spearman,0.623,
+epirubicin_gdsc2_models,49,
+epirubicin_gdsc2_ic50_above_max_conc,21,
+epirubicin_ctrp_models,36,doxorubicin
+epirubicin_ctrp_shared_range_log10_uM,-2.70..0.00,median CTRP doses in range: 10
+epirubicin_ctrp_median_replicate_spearman,0.947,
+gpl96_probes,22283,
+gpl96_probes_single_gene,19933,
+gpl96_genes_overlap_with_rnaseq,18956,probes whose symbol is among retained RNA-seq genes

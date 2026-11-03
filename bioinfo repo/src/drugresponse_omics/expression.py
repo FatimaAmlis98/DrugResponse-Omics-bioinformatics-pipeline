@@ -52,11 +52,29 @@ def source_inventory(long: pd.DataFrame) -> pd.DataFrame:
     return inv.reset_index()
 
 
+def detect_tpm_scale(values_by_model: pd.DataFrame, tol: float = 0.05) -> str:
+    """Return 'log2p1' or 'linear' by checking which interpretation sums to ~1e6 per model.
+
+    TPM values sum to one million per sample. Despite its name, the CMP ``rsem_tpm``
+    column in ``rnaseq_all_20250117`` holds log2(TPM+1) (verified 2026-11-03: per-model
+    sums of 2^x - 1 are ~1e6). Raises if neither interpretation fits, rather than guessing.
+    """
+    lin = values_by_model.sum(axis=1, skipna=True).median()
+    unlog = (np.power(2.0, values_by_model) - 1).sum(axis=1, skipna=True).median()
+    if abs(unlog / 1e6 - 1) < tol:
+        return "log2p1"
+    if abs(lin / 1e6 - 1) < tol:
+        return "linear"
+    raise ValueError(f"Cannot determine TPM scale: median sums linear={lin:.0f}, "
+                     f"2^x-1={unlog:.0f}; neither is ~1e6")
+
+
 def to_matrix(long: pd.DataFrame, source_priority: list[str]) -> tuple[pd.DataFrame, pd.Series]:
     """Pivot to a (models x Ensembl genes) log2(TPM+1) matrix, one source per model.
 
     For each model, the first source in ``source_priority`` with TPM values is used.
-    Returns the matrix and the chosen source per model.
+    The input scale is detected per source (see :func:`detect_tpm_scale`) and the result
+    is always log2(TPM+1). Returns the matrix and the chosen source per model.
     """
     ok = long[long["rsem_tpm"].notna()]
     available = ok.groupby("model_id")["data_source"].agg(set)
@@ -68,5 +86,12 @@ def to_matrix(long: pd.DataFrame, source_priority: list[str]) -> tuple[pd.DataFr
     sel = sel[sel["data_source"] == sel["chosen"]]
     if sel.duplicated(["model_id", "ensembl_gene_id"]).any():
         sel = sel.groupby(["model_id", "ensembl_gene_id"], as_index=False)["rsem_tpm"].mean()
-    mat = sel.pivot(index="model_id", columns="ensembl_gene_id", values="rsem_tpm")
-    return np.log2(mat.astype(float) + 1.0), chosen
+    mat = sel.pivot(index="model_id", columns="ensembl_gene_id", values="rsem_tpm").astype(float)
+    out = mat.copy()
+    for src in chosen.unique():
+        rows = chosen.index[chosen == src]
+        scale = detect_tpm_scale(mat.loc[rows])
+        logger.info("Expression source %s: input scale detected as %s", src, scale)
+        if scale == "linear":
+            out.loc[rows] = np.log2(mat.loc[rows] + 1.0)
+    return out, chosen

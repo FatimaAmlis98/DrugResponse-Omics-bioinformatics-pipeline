@@ -3,8 +3,9 @@
     drugresponse-omics acquire  [--dataset NAME ...] [--allow-large]
     drugresponse-omics manifest
     drugresponse-omics audit
+    drugresponse-omics preprocess
 
-Later phases (preprocess, discover, validate, report) are added as they are implemented.
+Later phases (discover, validate, report) are added as they are implemented.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ def _parser() -> argparse.ArgumentParser:
                    help="Permit files above acquisition.large_file_threshold_mb")
     sub.add_parser("manifest", help="Print the data manifest")
     sub.add_parser("audit", help="Run the Phase 2 feasibility audit")
+    sub.add_parser("preprocess", help="Phase 3: harmonised expression/response inputs + QC")
     return p
 
 
@@ -59,6 +61,15 @@ def main(argv: list[str] | None = None) -> int:
             run_audit(cfg)
         except FileNotFoundError as exc:
             logger.error("Audit cannot run: %s", exc)
+            return 3
+        return 0
+    if args.command == "preprocess":
+        from .preprocess_stage import run_preprocess
+
+        try:
+            run_preprocess(cfg)
+        except FileNotFoundError as exc:
+            logger.error("Preprocessing cannot run: %s", exc)
             return 3
         return 0
     return 1

@@ -60,16 +60,16 @@ def synthetic_project(tmp_path: Path):
     (raw / "cmp").mkdir(parents=True)
     models.to_csv(raw / "cmp" / "model_list.csv", index=False)
 
+    # Stored as log2(TPM+1), like the real CMP release (TPMs sum to 1e6 per model).
     rows = []
     for i in list(range(1, 29)) + list(range(31, 41)):
-        for j in range(5):
-            rows.append({"model_id": ids[i - 1], "gene_symbol": f"SYNGENE{j}",
-                         "ensembl_gene_id": f"ENSGSYN{j}", "rsem_tpm": float(rng.gamma(2, 5)),
-                         "data_source": "Broad"})
-            if i == 3:
-                rows.append({"model_id": ids[2], "gene_symbol": f"SYNGENE{j}",
-                             "ensembl_gene_id": f"ENSGSYN{j}", "rsem_tpm": 999.0,
-                             "data_source": "Sanger"})
+        for src in ("Broad", "Sanger") if i == 3 else ("Broad",):
+            tpm = rng.gamma(2, 5, size=5)
+            tpm = tpm / tpm.sum() * 1e6
+            for j in range(5):
+                rows.append({"model_id": ids[i - 1], "gene_symbol": f"SYNGENE{j}",
+                             "ensembl_gene_id": f"ENSGSYN{j}",
+                             "rsem_tpm": float(np.log2(tpm[j] + 1)), "data_source": src})
     rz = raw / "cmp" / "rnaseq.zip"
     with zipfile.ZipFile(rz, "w") as zf:
         zf.writestr("rnaseq_SYN.csv", pd.DataFrame(rows).to_csv(index=False))

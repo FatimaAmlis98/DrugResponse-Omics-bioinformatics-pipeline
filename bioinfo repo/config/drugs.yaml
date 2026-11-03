@@ -19,9 +19,9 @@ drugs:
     synonyms: ["Epirubicin", "Ellence", "Farmorubicin", "IMI-28"]
     gdsc2_drug_ids: [1511]
     # CTRP v2 has no epirubicin. Doxorubicin is the nearest same-class compound;
-    # replication is therefore WITHIN-CLASS, CROSS-COMPOUND (pending owner approval).
+    # replication is therefore WITHIN-CLASS, CROSS-COMPOUND (approved 2026-11-03).
     ctrp_compounds: ["doxorubicin"]
-    ctrp_relation: "class proxy (anthracycline): pending approval"
+    ctrp_relation: "class proxy (anthracycline; within-class, cross-compound)"
   doxorubicin:
     status: excluded_2026-11-03   # no GDSC2 response records; GDSC1 only
     mechanism: "Anthracycline; topoisomerase II poison / DNA intercalator"

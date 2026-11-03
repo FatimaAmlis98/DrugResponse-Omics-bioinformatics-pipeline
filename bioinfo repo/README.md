@@ -2,7 +2,7 @@
 
 An open, provenance-tracked Python workflow for breast cancer drug-response association analysis. It covers cross-screen replication (GDSC2 → CTRP v2) and fixed-signature transport to neoadjuvant clinical cohorts (GEO).
 
-> **Project status (2026-11-03): Phases 0–2 complete (feasibility audit PASSED); awaiting approval to start Phase 3.**
+> **Project status (2026-11-03): Phases 0–3 complete (audit and preprocessing passed). Next: Phase 4 biomarker discovery.**
 > No association analysis has been run yet. See [`results/reports/data_feasibility_report.md`](results/reports/data_feasibility_report.md).
 
 ## Research focus (approved 2026-11-03)
@@ -32,6 +32,7 @@ python3.11 -m venv .venv
 .venv/bin/drugresponse-omics acquire --allow-large
 .venv/bin/drugresponse-omics manifest
 .venv/bin/drugresponse-omics audit            # Phase 2 tables -> results/tables/
+.venv/bin/drugresponse-omics preprocess       # Phase 3 inputs + QC -> data/processed/, results/
 .venv/bin/pytest -q                           # tests (synthetic data only)
 ```
 
