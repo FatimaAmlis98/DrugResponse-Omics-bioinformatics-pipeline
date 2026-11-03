@@ -136,3 +136,24 @@ def test_md5_verified(tmp_path):
         download_file(FakeSession([FakeResponse(body)]), "http://x", tmp_path / "b",
                       expected_md5="0" * 32, max_retries=0)
     assert not (tmp_path / "b").exists()
+
+
+class _Raw:
+    def __init__(self, n):
+        self.n = n
+
+    def tell(self):
+        return self.n
+
+
+def test_content_encoding_compares_wire_bytes(tmp_path):
+    body = b"SYNTHETIC decompressed body, longer than the wire size"
+    ok = FakeResponse(body, content_length=20)
+    ok.headers["Content-Encoding"] = "gzip"
+    ok.raw = _Raw(20)
+    download_file(FakeSession([ok]), "http://x", tmp_path / "a")
+    bad = FakeResponse(body, content_length=20)
+    bad.headers["Content-Encoding"] = "gzip"
+    bad.raw = _Raw(12)
+    with pytest.raises(AcquisitionError, match="Incomplete"):
+        download_file(FakeSession([bad]), "http://x", tmp_path / "b", max_retries=0)

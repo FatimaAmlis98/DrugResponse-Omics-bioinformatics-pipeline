@@ -145,3 +145,23 @@ datasets:
         url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5665029/fullTextXML
         dest: annotations/Dai2017_PMC5665029.xml
         verified: true
+
+  msigdb:
+    role: gene_sets
+    provider: "Broad Institute / UC San Diego — Molecular Signatures Database"
+    homepage: https://www.gsea-msigdb.org/gsea/msigdb/
+    release: "2026.2.Hs (human, gene symbols)"
+    license: "CC BY 4.0 (MSigDB licence terms for v2022.1+). KEGG-derived sets not used (separate copyright)."
+    files:
+      hallmark:
+        url: https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt
+        dest: msigdb/h.all.v2026.2.Hs.symbols.gmt
+        verified: true
+      reactome:
+        url: https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/c2.cp.reactome.v2026.2.Hs.symbols.gmt
+        dest: msigdb/c2.cp.reactome.v2026.2.Hs.symbols.gmt
+        verified: true
+      go_bp:
+        url: https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/c5.go.bp.v2026.2.Hs.symbols.gmt
+        dest: msigdb/c5.go.bp.v2026.2.Hs.symbols.gmt
+        verified: true

@@ -35,3 +35,9 @@ timestamp_utc,dataset,file_key,url,status,http_status,size_bytes,detail
 2026-11-03T14:17:11Z,ctrp_v2,raw_replicates,https://zenodo.org/records/17981848/files/20251212_CTRP_replicates_logdose.csv?download=1,ok,200,823603861,
 2026-11-03T14:17:23Z,ctrp_v2,orcestra_pset,https://zenodo.org/records/3598724/files/CTRPv2.rds?download=1,ok,200,43081734,
 2026-11-03T15:08:05Z,dai2017_subtypes,fulltext_xml,https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5665029/fullTextXML,ok,200,177777,
+2026-11-03T15:40:34Z,msigdb,hallmark,https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt,failed,,,Failed to download https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt after 5 attempts: Incomplete download for https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt: got 48694 of 20552 bytes
+2026-11-03T15:40:35Z,msigdb,reactome,https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/c2.cp.reactome.v2026.2.Hs.symbols.gmt,ok,200,921406,
+2026-11-03T15:40:35Z,msigdb,go_bp,https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/c5.go.bp.v2026.2.Hs.symbols.gmt,ok,200,4225989,
+2026-11-03T15:41:03Z,msigdb,hallmark,https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt,ok,200,48694,
+2026-11-03T15:41:03Z,msigdb,reactome,https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/c2.cp.reactome.v2026.2.Hs.symbols.gmt,ok,200,921406,
+2026-11-03T15:41:03Z,msigdb,go_bp,https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/c5.go.bp.v2026.2.Hs.symbols.gmt,ok,200,4225989,

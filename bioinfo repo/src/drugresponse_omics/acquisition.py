@@ -145,9 +145,16 @@ def download_file(
                         if chunk:
                             fh.write(chunk)
                             written += len(chunk)
-                if expected_n is not None and written != expected_n:
+                # Content-Length counts bytes on the wire. With Content-Encoding (e.g.
+                # gzip) requests decompresses the body, so compare raw bytes instead.
+                encoded = resp.headers.get("Content-Encoding", "identity") != "identity"
+                received = written
+                if encoded:
+                    raw_tell = getattr(getattr(resp, "raw", None), "tell", None)
+                    received = raw_tell() if callable(raw_tell) else None
+                if expected_n is not None and received is not None and received != expected_n:
                     raise AcquisitionError(
-                        f"Incomplete download for {url}: got {written} of {expected_n} bytes"
+                        f"Incomplete download for {url}: got {received} of {expected_n} bytes"
                     )
                 if written == 0:
                     raise AcquisitionError(f"Empty response body for {url}")
