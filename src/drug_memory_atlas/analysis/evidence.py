@@ -11,7 +11,7 @@ clones, and functional consequence on rechallenge. The same inputs always give t
   E3  E2 with replicate-aware statistics (>= 2 biological replicates per group, FDR-controlled)
       and an appropriate untreated/vehicle reference
   E4  E3-or-E2 persistence reproduced in at least one independent study (different lab or model)
-      AND at least one of the supporting studies reaches E3
+      IN THE SAME DIRECTION, AND at least one of the supporting studies reaches E3
   E5  E4 plus lineage-resolved or measured-rechallenge support
 
 E5 does not establish epigenetic memory or causality.
@@ -37,6 +37,7 @@ class StudyEvidence:
     has_reference: bool
     lineage_support: bool = False
     rechallenge_support: bool = False
+    direction: int = 0  # sign of the treatment effect (+1 up, -1 down, 0 unknown); E4 needs agreement
 
 
 def study_level(ev: StudyEvidence) -> int:
@@ -59,12 +60,20 @@ def overall_level(evidence: list[StudyEvidence]) -> tuple[int, str]:
     levels = {ev.study_id: study_level(ev) for ev in evidence}
     best = max(levels.values())
     persisting = [ev for ev in evidence if levels[ev.study_id] >= 2]
-    groups = {ev.independence_group for ev in persisting}
-    if len(groups) >= 2 and any(levels[ev.study_id] == 3 for ev in persisting):
-        if any(ev.lineage_support or ev.rechallenge_support for ev in persisting):
-            return 5, f"persistence in {len(groups)} independent groups, >=1 at E3, with lineage/rechallenge support"
-        return 4, f"persistence in {len(groups)} independent groups, >=1 at E3"
+    # Reproduction must agree in direction: evaluate each direction separately. Direction 0 (unknown)
+    # is compatible with either.
+    for sign in (1, -1):
+        same = [ev for ev in persisting if ev.direction in (sign, 0)]
+        groups = {ev.independence_group for ev in same}
+        if len(groups) >= 2 and any(levels[ev.study_id] == 3 for ev in same):
+            base = f"persistence in {len(groups)} independent groups (same direction), >=1 at E3"
+            if any(ev.lineage_support or ev.rechallenge_support for ev in same):
+                return 5, base + ", with lineage/rechallenge support"
+            return 4, base
     detail = ", ".join(f"{k}=E{v}" for k, v in sorted(levels.items()))
-    if best >= 2 and len(groups) < 2 and len(persisting) > 1:
+    all_groups = {ev.independence_group for ev in persisting}
+    if best >= 2 and len(all_groups) >= 2:
+        detail += " (persistent in independent groups but in OPPOSITE directions)"
+    elif best >= 2 and len(persisting) > 1:
         detail += " (supporting studies are not independent)"
     return best, detail

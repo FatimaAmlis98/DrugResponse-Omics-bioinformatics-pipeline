@@ -49,3 +49,11 @@ def test_deterministic_and_empty():
     ev = [BASE, replace(BASE, study_id="s2", independence_group="g2")]
     assert overall_level(ev) == overall_level(list(reversed(ev)))
     assert overall_level([]) == (0, "no studies")
+
+
+def test_e4_requires_same_direction():
+    up = replace(BASE, direction=1)
+    down = replace(BASE, study_id="s2", independence_group="g2", direction=-1)
+    level, why = overall_level([up, down])
+    assert level == 3 and "OPPOSITE" in why
+    assert overall_level([up, replace(down, direction=1)])[0] == 4

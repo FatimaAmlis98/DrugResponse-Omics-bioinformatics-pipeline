@@ -110,6 +110,9 @@ def main() -> int:
                 3,
                 True,
                 True,
+                direction=int(np.sign(tables["PDX_CPT11"].loc[pw, "nes_treat"]))
+                if pw in tables["PDX_CPT11"].index
+                else 0,
             )
         )
         for oc in organoid_cols:
@@ -124,14 +127,28 @@ def main() -> int:
                     1,
                     True,
                     True,
+                    direction=int(np.sign(tables[oc].loc[pw, "nes_treat"])) if pw in tables[oc].index else 0,
                 )
             )
-        level, why = overall_level(evid)
+        # Only studies with a treatment-associated change for this pathway are evidence about its
+        # persistence; a pathway with no treatment effect anywhere is 'n/a', not E0 (E0 = bad data).
+        evid = [e for e in evid if e.treatment_significant]
+        if evid:
+            level, why = overall_level(evid)
+            label = f"E{level}"
+        else:
+            label, why = "n/a", "no treatment-associated change in any CRC study"
+        if label in ("E4", "E5"):
+            why += "; NOTE: different drugs across studies (CPT-11 in PDX vs targeted inhibitors in organoids)"
         ev_rows.append(
             {
                 "pathway": pw,
-                "evidence_level": f"E{level}",
+                "evidence_level": label,
                 "justification": why,
+                "nes_treat_PDX": tables["PDX_CPT11"].loc[pw, "nes_treat"]
+                if pw in tables["PDX_CPT11"].index
+                else np.nan,
+                "nes_wd_PDX": tables["PDX_CPT11"].loc[pw, "nes_wd"] if pw in tables["PDX_CPT11"].index else np.nan,
                 "persistent_in": ";".join(k for k in ["PDX_CPT11", *organoid_cols] if c[k] == "persistent"),
                 "melanoma_post_withdrawal_altered": ";".join(
                     k for k in calls if k.startswith("Melanoma_") and c[k] == "post_withdrawal_altered"
@@ -157,7 +174,8 @@ def main() -> int:
         )
     print(calls.apply(pd.Series.value_counts).fillna(0).astype(int).to_string())
     print(ev.evidence_level.value_counts().to_string())
-    print(ev[ev.evidence_level >= "E3"].head(20).to_string(index=False))
+    with pd.option_context("display.width", 250, "display.max_colwidth", 60):
+        print(ev[ev.evidence_level.isin(["E4", "E5"])].to_string(index=False))
     return 0
 
 
