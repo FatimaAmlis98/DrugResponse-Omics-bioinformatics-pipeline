@@ -12,7 +12,10 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 counts <- obj@assays$RNA@counts
 stopifnot(inherits(counts, "dgCMatrix"), all(counts@x %% 1 == 0), all(counts@x >= 0))
 stopifnot(identical(colnames(counts), rownames(obj@meta.data)))
-con <- gzfile(file.path(out, "counts.mtx.gz"), "w"); writeMM(counts, con); close(con)
+# writeMM needs a file path (a connection is misread as a file name), so write then gzip
+mtx <- file.path(out, "counts.mtx")
+writeMM(counts, mtx)
+stopifnot(system2("gzip", c("-f", shQuote(mtx))) == 0)
 write.table(rownames(counts), gzfile(file.path(out, "genes.tsv.gz")), row.names = FALSE, col.names = FALSE, quote = FALSE)
 write.table(colnames(counts), gzfile(file.path(out, "cells.tsv.gz")), row.names = FALSE, col.names = FALSE, quote = FALSE)
 md <- obj@meta.data
