@@ -16,6 +16,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Phase 7: H1 test (bootstrap + size-matched random-set null), stability scores with permutation-calibrated null, leave-one-out, metric/method/filter/subtype robustness; figures and report. H1 not supported.
 - Phase 8: lock-verified transport of signatures to GSE25065/GSE20271; AUROC/AUPRC, ER-adjusted logistic models, arm interaction, proliferation and ridge comparators; figure and report.
 - Phases 9–10: Snakemake workflow, `report` command (pipeline_summary.md from tables), GitHub Actions CI, Snakemake dry-run test; full re-run reproduced all results.
+- Phase 11: README (results, architecture, limitations, CI badge), CONTRIBUTING, installation, tutorial, methodology, reproducibility and updated data-sources documentation.
 
 ### Fixed
 - Snakefile called the console script (failed without an activated venv); now uses the running interpreter.
