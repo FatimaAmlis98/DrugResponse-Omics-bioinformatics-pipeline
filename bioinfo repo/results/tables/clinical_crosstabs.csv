@@ -1,0 +1,17 @@
+accession,variable,level,n_NA,n_RD,n_pCR
+GSE25065,type_taxane,Taxol,14.0,73,19
+GSE25065,type_taxane,Taxotere,2.0,67,23
+GSE25065,er_status_ihc,N,6.0,45,23
+GSE25065,er_status_ihc,NA,0.0,1,0
+GSE25065,er_status_ihc,P,10.0,94,19
+GSE25065,pam50_class,Basal,4.0,41,22
+GSE25065,pam50_class,Her2,1.0,12,4
+GSE25065,pam50_class,LumA,6.0,53,2
+GSE25065,pam50_class,LumB,2.0,24,8
+GSE25065,pam50_class,Normal,3.0,10,6
+GSE20271,"treatment received (1=fac, 2=t/fac)",1,,80,7
+GSE20271,"treatment received (1=fac, 2=t/fac)",2,,72,19
+GSE20271,er status,N,,61,19
+GSE20271,er status,P,,91,7
+GSE20271,her 2 status,N,,133,19
+GSE20271,her 2 status,P,,19,7

@@ -37,10 +37,24 @@ datasets:
       model_list:
         url: https://cog.sanger.ac.uk/cmp/download/model_list_latest.csv.gz
         dest: cmp/model_list_latest.csv.gz
-        verified: false
+        verified: true   # HTTP 200 on 2026-11-03
+      gene_identifiers:
+        url: https://cog.sanger.ac.uk/cmp/download/gene_identifiers_latest.csv.gz
+        dest: cmp/gene_identifiers_latest.csv.gz
+        verified: true
+      rnaseq_all:
+        # Uniformly processed RNA-seq (Sanger + Broad/CCLE lines), dated release.
+        # 1,097,983,591 bytes by HEAD on 2026-11-03: above the 1 GB approval threshold.
+        url: https://cog.sanger.ac.uk/cmp/download/rnaseq_all_20250117.zip
+        dest: cmp/rnaseq_all_20250117.zip
+        verified: true
 
   depmap:
-    role: discovery_expression
+    # 2026-11-03: depmap.org serves an interactive bot-verification page to scripted
+    # clients, so automated download is not possible. Expression now comes from Cell
+    # Model Passports (see protocol amendment). Kept for manual/optional use.
+    role: optional_expression
+    optional: true
     provider: "Broad Institute — DepMap / CCLE"
     homepage: https://depmap.org/portal/data_page/
     # The release is pinned here once the file listing is reachable. The download
@@ -103,6 +117,6 @@ datasets:
     license: "NCBI GEO public data."
     files:
       annotation:
-        url: https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL96nnn/GPL96/annot/GPL96.annot.gz
+        url: https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPLnnn/GPL96/annot/GPL96.annot.gz
         dest: geo/GPL96.annot.gz
         verified: false
