@@ -17,27 +17,38 @@
 - Feasibility gate: **proceed, narrowed** (feasibility report §3–4). Novelty is 4/10.
 
 ## Current phase
-**Waiting for user approval** of:
-1. the *revised* design (feasibility report §4), which now centres on the colorectal organoid and PDX data rather than the melanoma-only plan approved earlier;
-2. the download plan (feasibility report §6): the small GEO and figshare files (under 1 GB) now, and the 37.4 GB Zenodo archive as a separate decision.
+**Phases 3–4 in progress.** The user approved the revised design (option A) and the streaming plan on 2026-11-03.
 
-## Files
-- `reports/novelty/novelty_assessment.md`, `reports/novelty/literature_matrix.csv`
-- `reports/data_audit/dataset_feasibility_report.md`, `reports/data_audit/dataset_manifest.csv`
-- `reports/data_audit/geo_sample_tables/`: per-sample GEO metadata for 8 series, with `provenance.json` (URL, UTC time, SHA-256)
-- `scripts/audit_geo_metadata.py`: rebuilds those tables (standard library only)
-- `README.md`, `.gitignore`
-
-## Tests run
-None yet. The audit script was run successfully on 8 accessions; unit tests come in Phase 3.
-
-## Outstanding issues
-- The methods text gives two different trametinib doses for GSE253739 (2.5 nM and 2.5 µM); this needs checking.
-- The replicate structure inside the Oliveira Seurat objects is still to be confirmed (likely n = 1 per stage).
-- No data accession was found for Su et al. 2026 (Nat Commun, drug-release time course).
+### Done in this phase
+- Package `src/drug_memory_atlas/`:
+  - configuration
+  - provenance ledger (`data/processed/provenance.jsonl`)
+  - download manager (resume, size and checksum checks)
+  - GEO parsing
+  - metadata schema and condition mapping (`config/datasets.yaml`)
+  - Benjamini-Hochberg FDR by family
+  - replicate-level bootstrap
+  - persistence and reversibility metrics
+  - E0–E5 evidence rules
+  - DESeq2 wrapper
+  - CLI (`audit`, `download`, `harmonize`)
+- **Tests:** 37 passing (`pytest`); `ruff check .` is clean.
+- **Downloaded:**
+  - GSE145356 counts (5.7 MB)
+  - GSE279162 matrices (728 MB)
+  - GSE253739 matrices (614 MB)
+  - figshare cell-to-clone table (35 MB)
+  - Oliveira barcode tables (streamed)
+- **Running:** streaming extraction of the Oliveira Seurat objects from the 37 GB Zenodo archive (`scripts/stream_extract_archive.py`; log in `data/raw/oliveira2025/extraction.log`).
+- **First result:** GSE145356 persistence analysis (`reports/statistical_results/GSE145356/`). The CPT-11 DTP state is largely reversed after regrowth (projection 0.14, 95% CI 0.01–0.29). 179 of 3,889 responsive genes remain significantly altered in the same direction.
 
 ## Next recommended action
-After approval:
-1. **Phase 3:** package skeleton, config, provenance, metadata schema and tests.
-2. **Phase 4:** download the small datasets.
-3. Build the replicate-aware persistence analysis on GSE145356 first.
+1. When the extraction finishes: check the MD5 result, then read the Seurat objects (R is not installed; try the Python `rdata` package, otherwise install R).
+2. Sensitivity analyses for GSE145356.
+3. Quality control and pseudobulk for GSE279162; lineage tables for GSE253739.
+4. Write `docs/methodology.md` and `docs/analysis_decisions.md`.
+
+## Outstanding issues
+- GSE253739: the methods give two different trametinib doses (2.5 nM and 2.5 µM).
+- Oliveira: replicate structure still to be confirmed.
+- Su et al. 2026: no data accession located.

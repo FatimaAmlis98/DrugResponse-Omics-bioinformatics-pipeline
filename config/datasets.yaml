@@ -1,0 +1,82 @@
+# Dataset registry and condition dictionary.
+# Every mapping from an original label to a harmonized condition is written here by hand and
+# justified with a source. Missing information stays null; nothing is inferred from labels alone.
+#
+# Harmonized fields per condition:
+#   condition_class: baseline | vehicle | on_treatment | post_withdrawal | continuous_endpoint | sequential
+#   treatment: agent(s) of the (first) exposure, as in the source
+#   treatment_duration_days / withdrawal_duration_days: numbers only when documented
+#   batch: sequencing batch when known (contrasts are only valid within a batch)
+
+GSE145356:
+  study: Rehman et al. 2021, Cell
+  doi: 10.1016/j.cell.2020.11.018
+  cancer_type: colorectal
+  model: POP66 patient-derived xenograft
+  assay: bulk_rnaseq_counts
+  tier: 2
+  # Batch assignment follows the sample-title prefixes seen in GEO (CPT_/CTRL vs 66_BRCD_/66_TR_).
+  # The paper does not describe the batches; this split is an assumption that the analysis
+  # must respect (within-batch contrasts only).
+  conditions:
+    CTRL:        {match_title: "^CTRL",          condition_class: vehicle,         treatment: DMSO,     batch: A}
+    CPT_DTP:     {match_title: "^CPT_",          condition_class: on_treatment,    treatment: CPT-11,   batch: A,
+                  treatment_duration_days: 28, source: "PMC8437243: DTP state tumors harvested on day 28 of treatment"}
+    SALINE:      {match_title: "^66_BRCD_T1-",   condition_class: vehicle,         treatment: Saline,   batch: B}
+    DMSO:        {match_title: "^66_BRCD_T2-",   condition_class: vehicle,         treatment: DMSO,     batch: B}
+    FU_LV:       {match_title: "^66_BRCD_T3-",   condition_class: continuous_endpoint, treatment: 5-FU/LV, batch: B}
+    CPT_REGROW:  {match_title: "^66_BRCD_T5-",   condition_class: post_withdrawal, treatment: CPT-11,   batch: B,
+                  treatment_duration_days: 56, withdrawal_duration_days: null,
+                  source: "PMC8437243: 8 weeks treatment; regrowth began 31-44 days after stopping; harvest day not stated"}
+    FOLFIRI_REGROW: {match_title: "^66_BRCD_T7-", condition_class: post_withdrawal, treatment: FOLFIRI, batch: B,
+                  treatment_duration_days: 56, withdrawal_duration_days: null}
+    CPT_RESIST:  {match_title: "_TR_",           condition_class: continuous_endpoint, treatment: CPT-11, batch: B,
+                  treatment_duration_days: null, source: "GEO: treatment duration 7 months"}
+
+GSE279162:
+  study: Schaff et al. 2026, Cell Genomics
+  doi: 10.1016/j.xgen.2026.101191
+  cancer_type: melanoma
+  model: WM989 A6-G3 cell line
+  assay: scrna_10x_filtered
+  tier: 1
+  # Naive1-3 are three sequencing lanes of ONE untreated population (technical replicates),
+  # per PMC13261651 batch-correction methods.
+  conditions:
+    Naive:       {match_title: "^Untreated",   condition_class: baseline,  treatment: none, technical_replicates: 3}
+    Cisplatin:   {match_title: "cisplatin",    condition_class: post_withdrawal, treatment: cisplatin,
+                  treatment_duration_days: 14, withdrawal_duration_days: 14, source: "GEO overall design"}
+    Doxorubicin: {match_title: "doxorubicin",  condition_class: post_withdrawal, treatment: doxorubicin,
+                  treatment_duration_days: 14, withdrawal_duration_days: 14, source: "GEO overall design"}
+    Dabrafenib:  {match_title: "dabrafenib",   condition_class: continuous_endpoint, treatment: dabrafenib, treatment_duration_days: 28}
+    Trametinib:  {match_title: "trametinib",   condition_class: continuous_endpoint, treatment: trametinib, treatment_duration_days: 28}
+    CoCl2:       {match_title: "CoCl2",        condition_class: continuous_endpoint, treatment: CoCl2, treatment_duration_days: 28}
+    Acid:        {match_title: "acid",         condition_class: continuous_endpoint, treatment: acidic_media, treatment_duration_days: 28}
+
+GSE253739:
+  study: Schaff et al. 2024, Cell Systems
+  doi: 10.1016/j.cels.2024.01.011
+  cancer_type: melanoma
+  model: WM989 cell line
+  assay: scrna_10x_filtered
+  tier: exploratory
+  # No untreated scRNA-seq sample. Cisplatin rounds = 3 days drug then ~25 days drug-free
+  # (PMC11003565 methods). Round-2 labels are "<first> then <second>".
+  conditions:
+    first_round:  {match_title: "^WM989 (cisplatin|dabrafenib and trametinib|CoCl2) treated", condition_class: sequential}
+    second_round: {match_title: " then ", condition_class: sequential}
+
+Oliveira2025:
+  study: Oliveira et al. 2025, Cancer Research
+  doi: 10.1158/0008-5472.CAN-25-0999
+  cancer_type: colorectal
+  model: patient-derived organoids F-016 (MSS) and CRC0282 (MSI)
+  assay: seurat_rds
+  tier: 3
+  # Stage labels from the authors' code (1.MSS_batch1_scRNA_seq_analysis.Rmd):
+  #   PARENTAL_DMSO -> parental; sample_id ending _1 -> under_drug; ending _2 -> expansion (post-holiday)
+  conditions:
+    parental:   {condition_class: baseline}
+    under_drug: {condition_class: on_treatment}
+    expansion:  {condition_class: post_withdrawal, withdrawal_duration_days: 14,
+                 source: "PMC12314525: expanded without drug for 2 weeks (drug holidays)"}

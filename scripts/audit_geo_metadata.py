@@ -20,7 +20,7 @@ import json
 import sys
 import urllib.request
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 GEO_URL = "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={acc}&targ={targ}&form=text&view=brief"
@@ -97,7 +97,7 @@ def audit(acc: str, out: Path) -> dict:
     return {
         "accession": acc,
         "source_url": url,
-        "retrieved_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "retrieved_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "sha256_soft_text": hashlib.sha256(text.encode()).hexdigest(),
         "n_samples": len(rows),
     }
