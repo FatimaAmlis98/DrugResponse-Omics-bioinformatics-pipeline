@@ -91,7 +91,7 @@ epirubicin,expression_filter,gene,replication_r[expr>=10%],0.5306026081392792,,5
 epirubicin,expression_filter,gene,jaccard_top50_vs_locked[expr>=30%],0.9230769230769231,,5000.0,,
 epirubicin,expression_filter,gene,replication_r[expr>=30%],0.5521846146922605,,5000.0,,
 epirubicin,expression_filter,gene,jaccard_top50_vs_locked[no_variance_filter],0.5151515151515151,,13153.0,,
-epirubicin,expression_filter,gene,replication_r[no_variance_filter],0.5374507013493125,,13153.0,,
+epirubicin,expression_filter,gene,replication_r[no_variance_filter],0.5374506890730915,,13153.0,,
 epirubicin,subtype_TN_only,lines,n_discovery,24.0,,,,
 epirubicin,subtype_TN_only,lines,n_ctrp,17.0,,,,
 epirubicin,subtype_TN_only,gene,replication_r,0.5835999879807542,,,,

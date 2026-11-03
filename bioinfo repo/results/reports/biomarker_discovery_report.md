@@ -62,7 +62,7 @@ These are nominal p-values. Luminal lines tend to be more resistant in vitro, mo
 - **Selection:** fewer than 50 discovery hits for both drugs, so the pre-registered fallback applied: the **top 50 same-sign genes by \|mean(ρ_LN_IC50, ρ_AUC)\|**.
   - Paclitaxel: 41 resistance + 9 sensitivity genes; 14 are discovery hits.
   - Epirubicin: 44 resistance + 6 sensitivity genes; none is a discovery hit.
-- **Lock:** SHA256 of (drug, gene, direction) = `080e5a7eefffa003727c88d2e50575f341ba21f221b290340c419a17c6a5b9de`, locked 2026-11-03T15:11Z. Re-running `discover` reproduces the same digest.
+- **Lock:** SHA256 of (drug, gene, direction) = `080e5a7eefffa003727c88d2e50575f341ba21f221b290340c419a17c6a5b9de`. The first run (15:11Z) and every later re-run produced this same digest. The recorded `locked_utc` is 15:12:08Z because a figure-layout re-run rewrote the timestamp before lock immutability was added in Phase 9. The lock now keeps its timestamp and refuses a changed signature.
 - **These signatures are now fixed for Phase 6 (CTRP) and Phase 8 (GEO).** Most of their genes did not pass FDR, so they should be understood as *ranked candidate sets*, not significant biomarker panels. This is especially true for epirubicin.
 
 ## 6. Figures (PNG + PDF, provenance footer)

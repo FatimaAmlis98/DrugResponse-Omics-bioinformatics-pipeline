@@ -176,13 +176,27 @@ def _lock_signatures(signatures, sym: pd.Series, tables) -> dict[str, Any]:
                          "fdr_ln_ic50": float(r["fdr_ln_ic50"]), "fdr_auc": float(r["fdr_auc"]),
                          "discovery_hit": bool(r["discovery_hit"]), "selection_basis": basis})
     df = pd.DataFrame(rows)
-    df.to_csv(tables / "locked_signatures.csv", index=False)
     payload = df[["drug", "ensembl_gene_id", "direction"]].to_csv(index=False).encode()
+    digest = hashlib.sha256(payload).hexdigest()
+    lock_path = tables / "signature_lock.json"
+    if lock_path.exists():
+        previous = json.loads(lock_path.read_text())
+        if previous["sha256_drug_gene_direction"] == digest:
+            logger.info("Signatures unchanged; keeping original lock (%s)",
+                        previous["locked_utc"])
+            df.to_csv(tables / "locked_signatures.csv", index=False)
+            return previous
+        raise RuntimeError(
+            "Discovery produced signatures that differ from the existing lock "
+            f"({previous['sha256_drug_gene_direction'][:12]} -> {digest[:12]}). Downstream "
+            "results used the locked version. Delete signature_lock.json deliberately (and "
+            "record a protocol amendment) to re-lock.")
     lock = {"locked_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "software_version": __version__,
-            "sha256_drug_gene_direction": hashlib.sha256(payload).hexdigest(),
+            "sha256_drug_gene_direction": digest,
             "n_genes": {d: int((df["drug"] == d).sum()) for d in df["drug"].unique()},
             "rule": "top 50 same-sign genes by |mean(rho_LN_IC50, rho_AUC)| among discovery "
                     "hits (FDR<0.10 either metric), else among all same-sign genes"}
-    (tables / "signature_lock.json").write_text(json.dumps(lock, indent=2))
+    df.to_csv(tables / "locked_signatures.csv", index=False)
+    lock_path.write_text(json.dumps(lock, indent=2))
     return lock

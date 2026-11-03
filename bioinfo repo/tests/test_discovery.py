@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from drugresponse_omics.biomarker_discovery import (
     associate,
@@ -47,3 +48,20 @@ def test_define_groups_tertiles():
     sens, res = define_groups(r, 1 / 3)
     assert list(sens) == [f"M{i}" for i in range(10)]
     assert list(res) == [f"M{i}" for i in range(20, 30)]
+
+
+def test_signature_lock_is_immutable(tmp_path):
+    from drugresponse_omics.biomarker_discovery import _lock_signatures
+
+    X, resp, tn = _synthetic()
+    tab = associate(X, resp, tn)
+    sig, basis = select_signature(tab, size=5)
+    sym = pd.Series({g: g for g in X.columns})
+    first = _lock_signatures({"syn": (sig, basis)}, sym, tmp_path)
+    again = _lock_signatures({"syn": (sig, basis)}, sym, tmp_path)
+    assert again["locked_utc"] == first["locked_utc"]           # timestamp preserved
+    before = (tmp_path / "locked_signatures.csv").read_text()
+    other, _ = select_signature(tab, size=6)
+    with pytest.raises(RuntimeError, match="differ from the existing lock"):
+        _lock_signatures({"syn": (other, basis)}, sym, tmp_path)
+    assert (tmp_path / "locked_signatures.csv").read_text() == before  # not overwritten

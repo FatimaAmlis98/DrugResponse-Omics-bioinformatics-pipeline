@@ -9,8 +9,9 @@
     drugresponse-omics validate
     drugresponse-omics robustness
     drugresponse-omics clinical
+    drugresponse-omics report
 
-Later phases (discover, validate, report) are added as they are implemented.
+Or run everything with Snakemake: snakemake -s workflows/Snakefile --cores 4
 """
 
 from __future__ import annotations
@@ -47,6 +48,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("validate", help="Phase 6: cross-screen replication in CTRP")
     sub.add_parser("robustness", help="Phase 7: robustness, stability and H1 test")
     sub.add_parser("clinical", help="Phase 8: locked-signature transport to GEO cohorts")
+    sub.add_parser("report", help="Write results/reports/pipeline_summary.md from tables")
     return p
 
 
@@ -106,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
         from .clinical_validation import run_clinical
 
         run_clinical(cfg)
+        return 0
+    if args.command == "report":
+        from .reporting import write_summary
+
+        write_summary(cfg)
         return 0
     return 1
 

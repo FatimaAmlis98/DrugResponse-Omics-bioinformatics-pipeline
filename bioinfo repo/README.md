@@ -38,6 +38,8 @@ python3.11 -m venv .venv
 .venv/bin/drugresponse-omics validate         # Phase 6 CTRP cross-screen replication
 .venv/bin/drugresponse-omics robustness       # Phase 7 robustness, stability, H1 test
 .venv/bin/drugresponse-omics clinical         # Phase 8 locked-signature transport to GEO cohorts
+.venv/bin/drugresponse-omics report           # results/reports/pipeline_summary.md from tables
+snakemake -s workflows/Snakefile --cores 4 --configfile config/project.yaml   # everything
 .venv/bin/pytest -q                           # tests (synthetic data only)
 ```
 

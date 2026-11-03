@@ -15,8 +15,11 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Phase 6: CTRP cross-screen replication at gene, pathway (single-sample), signature and GSEA levels; all/shared/CTRP-only line sets; replication figures and report.
 - Phase 7: H1 test (bootstrap + size-matched random-set null), stability scores with permutation-calibrated null, leave-one-out, metric/method/filter/subtype robustness; figures and report. H1 not supported.
 - Phase 8: lock-verified transport of signatures to GSE25065/GSE20271; AUROC/AUPRC, ER-adjusted logistic models, arm interaction, proliferation and ridge comparators; figure and report.
+- Phases 9–10: Snakemake workflow, `report` command (pipeline_summary.md from tables), GitHub Actions CI, Snakemake dry-run test; full re-run reproduced all results.
 
 ### Fixed
+- Snakefile called the console script (failed without an activated venv); now uses the running interpreter.
+- Signature lock timestamp was rewritten on re-run; lock is now immutable.
 - Stability-score null corrected (≈0.38, not 0.25) after synthetic validation, before real-data use.
 - Downloader compared decompressed bytes with gzip Content-Length; now compares wire bytes.
 - CMP `rsem_tpm` is already log2(TPM+1); the first preprocessing run double-logged it. Scale is now detected and verified (TPM sum ~1e6).
