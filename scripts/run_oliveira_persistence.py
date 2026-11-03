@@ -79,7 +79,8 @@ def build_series(obs: pd.DataFrame) -> tuple[np.ndarray, list[tuple[str, str, st
         return cond, [(d, "parental", f"{d}|under_drug", f"{d}|expansion") for d in drugs]
     geno = obs.drug1.fillna("none").astype(str)
     stage = obs.stage.astype(str)
-    cond = np.where(stage == "DMSO", geno + ":parental", geno + ":" + obs.drug2.astype(str) + "|" + stage)
+    is_parental = (stage == "DMSO") | (obs.drug2.astype(str) == "DMSO")  # MSS batch 2 labels DMSO by drug2
+    cond = np.where(is_parental, geno + ":parental", geno + ":" + obs.drug2.astype(str) + "|" + stage)
     present = set(cond)
     series = []
     for g in sorted(geno.unique()):
