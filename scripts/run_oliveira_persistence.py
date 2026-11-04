@@ -176,7 +176,9 @@ def main() -> int:
             }
         )
         gene_tables.append(pd.DataFrame({"gene": genes[resp], "beta_treat": bt[resp], "beta_wd": bw[resp], "drug": d}))
-        full_tables.append(pd.DataFrame({"gene": genes, "beta_treat": bt, "beta_wd": bw, "drug": d}))
+        full_tables.append(
+            pd.DataFrame({"gene": genes, "beta_treat": bt, "beta_wd": bw, "mean_ref": mean[k_par], "drug": d})
+        )
         # selection vs within-lineage for parental -> under_drug and parental -> expansion
         X = pd.DataFrame(expr, columns=genes)
         for k_to in (k_und, k_exp):

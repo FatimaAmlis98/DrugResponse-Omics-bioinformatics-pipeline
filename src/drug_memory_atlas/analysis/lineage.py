@@ -57,7 +57,7 @@ def decompose_shift(
     n1 = pd.Series(c1).value_counts()
     shared = sorted(set(n0.index[n0 >= min_cells]) & set(n1.index[n1 >= min_cells]))
     total = x1.mean() - x0.mean()
-    out = pd.DataFrame({"total": total})
+    out = pd.DataFrame({"total": total, "mean_ref": x0.mean()})
     if not shared:
         out["selection"] = np.nan
         out["within_lineage"] = np.nan

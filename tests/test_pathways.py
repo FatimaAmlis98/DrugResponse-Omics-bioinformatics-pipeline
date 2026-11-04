@@ -44,3 +44,22 @@ def test_prerank_detects_planted_signal():
     res = prerank(ranking, sets, seed=1, permutations=200)
     assert res.loc["UP", "nes"] > 1.5 and res.loc["UP", "fdr"] < 0.05
     assert res.loc["RANDOM", "fdr"] > 0.05
+
+
+def test_residualize_removes_expression_trend_keeps_signal():
+    from drug_memory_atlas.analysis.pathways import residualize_by_expression
+
+    rng = np.random.default_rng(2)
+    n = 3000
+    expr = pd.Series(rng.uniform(0, 10, n), index=[f"G{i}" for i in range(n)])
+    stat = -0.5 * expr + rng.normal(0, 0.3, n)  # global trend: highly expressed genes go down
+    high = expr.sort_values().index[-60:]
+    sets = {"HIGH_EXPRESSED": list(high[::2])}  # no specific effect beyond the trend
+    real = list(expr.sample(40, random_state=1).index)
+    stat[real] += 2.0  # a genuine set-specific increase
+    sets["REAL_UP"] = real
+    raw = prerank(stat, sets, seed=1, permutations=200)
+    assert raw.loc["HIGH_EXPRESSED", "nes"] < -1.5  # artefact present before correction
+    adj = prerank(residualize_by_expression(stat, expr), sets, seed=1, permutations=200)
+    assert adj.loc["HIGH_EXPRESSED", "fdr"] > 0.05
+    assert adj.loc["REAL_UP", "nes"] > 1.5 and adj.loc["REAL_UP", "fdr"] < 0.05

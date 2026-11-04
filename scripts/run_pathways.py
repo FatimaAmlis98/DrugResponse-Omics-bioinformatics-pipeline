@@ -25,7 +25,12 @@ import numpy as np
 import pandas as pd
 
 from drug_memory_atlas.analysis.evidence import StudyEvidence, overall_level
-from drug_memory_atlas.analysis.pathways import classify_pathway_persistence, load_gmt, prerank
+from drug_memory_atlas.analysis.pathways import (
+    classify_pathway_persistence,
+    load_gmt,
+    prerank,
+    residualize_by_expression,
+)
 from drug_memory_atlas.config import DATA_DIR, PROCESSED_DIR, RAW_DIR, REPORTS_DIR
 from drug_memory_atlas.data.download import download
 from drug_memory_atlas.provenance import ProvenanceRecord, append_record
@@ -34,7 +39,15 @@ GMT_URL = "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2024.1.Hs/
 OUT = REPORTS_DIR / "statistical_results" / "pathways"
 RES = REPORTS_DIR / "statistical_results"
 LEDGER = PROCESSED_DIR / "provenance.jsonl"
-PARAMS = {"permutations": 1000, "min_size": 15, "max_size": 500, "fdr": 0.05, "seed": 20261103}
+PARAMS = {
+    "expression_residualized": True,
+    "residual_bins": 20,
+    "permutations": 1000,
+    "min_size": 15,
+    "max_size": 500,
+    "fdr": 0.05,
+    "seed": 20261103,
+}
 
 
 def ensembl_to_symbol() -> pd.Series:
@@ -60,8 +73,11 @@ def main() -> int:
     sym = ensembl_to_symbol()
     t = pd.read_csv(RES / "GSE145356" / "de_CPT_DTP_vs_CTRL.csv", index_col=0)
     w = pd.read_csv(RES / "GSE145356" / "de_CPT_REGROW_vs_DMSO.csv", index_col=0)
-    rt = t["stat"].rename(index=sym).loc[lambda s: s.index.isin(sym.values)]
-    rw = w["stat"].rename(index=sym).loc[lambda s: s.index.isin(sym.values)]
+    # expression-matched rankings (see residualize_by_expression): DTP shows a global expression-dependent shift
+    rt = residualize_by_expression(t["stat"], np.log10(t["baseMean"] + 1))
+    rw = residualize_by_expression(w["stat"], np.log10(w["baseMean"] + 1))
+    rt = rt.rename(index=sym).loc[lambda s: s.index.isin(sym.values)]
+    rw = rw.rename(index=sym).loc[lambda s: s.index.isin(sym.values)]
     tables["PDX_CPT11"] = classify_pathway_persistence(gsea(rt, sets), gsea(rw, sets), PARAMS["fdr"])
 
     # 2. CRC organoids, per drug
@@ -72,15 +88,17 @@ def main() -> int:
     for d, sub in full.groupby("drug"):
         sub = sub.set_index("gene")
         tables[f"Organoid_{d}"] = classify_pathway_persistence(
-            gsea(sub.beta_treat, sets), gsea(sub.beta_wd, sets), PARAMS["fdr"]
+            gsea(residualize_by_expression(sub.beta_treat, sub.mean_ref), sets),
+            gsea(residualize_by_expression(sub.beta_wd, sub.mean_ref), sets),
+            PARAMS["fdr"],
         )
 
     # 3. Melanoma post-withdrawal arms (no on-drug sample)
     dec = pd.read_csv(RES / "GSE279162" / "decomposition_genes.csv.gz", index_col=0)
     for arm in ["Cisplatin", "Doxorubicin"]:
         sub = dec[dec.comparison == arm]
-        tot = gsea(sub["total"], sets)
-        wl = gsea(sub["within_lineage"], sets)
+        tot = gsea(residualize_by_expression(sub["total"], sub["mean_ref"]), sets)
+        wl = gsea(residualize_by_expression(sub["within_lineage"], sub["mean_ref"]), sets)
         df = tot[["nes", "fdr"]].add_suffix("_wd").join(wl[["nes", "fdr"]].add_suffix("_within_lineage"))
         df["call"] = np.where(df.fdr_wd < PARAMS["fdr"], "post_withdrawal_altered", "none")
         tables[f"Melanoma_{arm}"] = df

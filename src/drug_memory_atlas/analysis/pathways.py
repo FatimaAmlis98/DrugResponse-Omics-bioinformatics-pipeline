@@ -20,6 +20,21 @@ def load_gmt(path: Path) -> dict[str, list[str]]:
     return sets
 
 
+def residualize_by_expression(stat: pd.Series, expression: pd.Series, n_bins: int = 20) -> pd.Series:
+    """Remove expression-level trends from a gene ranking before GSEA.
+
+    Genes are split into ``n_bins`` quantile bins of baseline expression and each bin's median is
+    subtracted, so a gene set is compared with genes of similar expression. This guards against
+    global shifts (e.g. broad transcriptional repression in a dormant state) that would otherwise
+    make every highly expressed gene set look enriched in the same direction.
+    """
+    df = pd.DataFrame({"stat": stat, "expr": expression}).dropna()
+    if len(df) < n_bins * 5:
+        raise ValueError("too few genes to residualize by expression")
+    bins = pd.qcut(df["expr"].rank(method="first"), n_bins, labels=False)
+    return (df["stat"] - df.groupby(bins)["stat"].transform("median")).rename(stat.name)
+
+
 def prerank(
     ranking: pd.Series,
     gene_sets: dict[str, list[str]],
