@@ -244,6 +244,45 @@ R = [
   "High: source of subtype labels (Phase 4)", "annotation", "full text via Europe PMC (2026-11-03)"),
 ]
 
+
+# ---------------------------------------------------------------------------------------
+# Verification pass, 2026-11-04 (scripts/verify_references.py; Crossref, Europe PMC and
+# PubMed). Each override replaces a field that was missing, paraphrased or unverified in
+# the 2026-11-03 abstract-level search. Years are kept as print-issue years (Crossref's
+# "issued" year can be the earlier online-first date).
+VERIFIED_ON = "2026-11-04"
+OVERRIDES = {
+    "L01": {"title": "Advancing drug-response prediction using multi-modal and -omics machine learning integration (MOMLIN): a case study on breast cancer clinical data",
+            "authors": "Rashid MM; Selvarajoo K", "venue": "Briefings in Bioinformatics 25(4)"},
+    "L02": {"authors": "Bose B; Stranger B; Bozdag S"},
+    "L04": {"doi_or_id": "10.1038/nature12831", "venue": "Nature 504(7480):389-393"},
+    "L05": {"authors": "Safikhani Z; El-Hachem N; Quevedo R; Smirnov P; Goldenberg A; Juul Birkbak N; Mason C; Hatzis C; Shi L; Aerts HJ; Quackenbush J; Haibe-Kains B",
+            "doi_or_id": "10.12688/f1000research.8705.1", "venue": "F1000Research 5:825"},
+    "L07": {"doi_or_id": "10.1001/jama.2011.593"},
+    "L08": {"title": "Evaluation of a 30-gene paclitaxel, fluorouracil, doxorubicin, and cyclophosphamide chemotherapy response predictor in a multicenter randomized trial in breast cancer",
+            "authors": "Tabchy A; Valero V; Vidaurre T; Lluch A; et al.",
+            "venue": "Clinical Cancer Research 16(21):5351-5361",
+            "doi_or_id": "10.1158/1078-0432.CCR-10-1265"},
+    "L12": {"doi_or_id": "10.1186/gb-2014-15-3-r47"},
+    "L14": {"doi_or_id": "10.1101/gr.221077.117"},
+    "L15": {"title": "oncoPredict: an R package for predicting in vivo or cancer patient drug response and biomarkers from cell line screening data"},
+    "L17": {"title": "The impact of violating the independence assumption in meta-analysis on biomarker discovery",
+            "venue": "Frontiers in Genetics 13"},
+    "L18": {"authors": "Smirnov P; Nair SK; Abbas-Aghababazadeh F; Feizi N; Smith I; Pugh TJ; Haibe-Kains B"},
+    "L23": {"title": "Benchmarking community drug response prediction models: datasets, models, tools, and metrics for cross-dataset generalization analysis",
+            "verification": "title from Zenodo record 10.5281/zenodo.15258883 description; arXiv API rate-limited (HTTP 429) on 2026-11-04 - verify author list"},
+    "L26": {"authors": "Nader K; Ianevski F; Ianevski A; Aittokallio T"},
+    "L31": {"doi_or_id": "10.2217/pgs.16.15"},
+    "L33": {"doi_or_id": "10.1073/pnas.0610292104"},
+    "L34": {"title": "Effect of training-sample size and classification difficulty on the accuracy of genomic predictors"},
+    "L35": {"title": "Identification of co-regulated genes associated with doxorubicin resistance in the MCF-7/ADR cancer cell line",
+            "authors": "Miri A; Gharechahi J; Samiei Mosleh I; Sharifi K; Jajarmi V"},
+    "L36": {"title": "Identified the novel resistant biomarkers for taxane-based therapy for triple-negative breast cancer",
+            "authors": "Chou CW; Huang YM; Chang YJ; Huang CY; Hung CS"},
+    "L40": {"venue": "Journal of Cancer 8(16):3131"},
+}
+NOT_FULLY_VERIFIED = {"L23"}
+
 out = Path(__file__).resolve().parents[1] / "results" / "tables" / "literature_comparison.csv"
 out.parent.mkdir(parents=True, exist_ok=True)
 with out.open("w", newline="") as fh:
@@ -251,5 +290,13 @@ with out.open("w", newline="") as fh:
     w.writerow(COLS)
     for i, r in enumerate(R, 1):
         assert len(r) == len(COLS) - 2, (i, len(r))
-        w.writerow([f"L{i:02d}", *r, ACCESSED])
+        rec = dict(zip(COLS, [f"L{i:02d}", *r, ACCESSED], strict=True))
+        lid = rec["id"]
+        rec.update(OVERRIDES.get(lid, {}))
+        if lid not in NOT_FULLY_VERIFIED:
+            if "verification" not in OVERRIDES.get(lid, {}):
+                rec["verification"] = (f"metadata verified against Crossref/Europe PMC/PubMed "
+                                       f"({VERIFIED_ON}); content from {rec['verification']}")
+            rec["accessed"] = f"{ACCESSED}; verified {VERIFIED_ON}"
+        w.writerow([rec[c] for c in COLS])
 print(f"wrote {len(R)} records to {out}")
