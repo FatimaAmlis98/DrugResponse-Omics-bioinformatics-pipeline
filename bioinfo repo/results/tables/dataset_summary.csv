@@ -1,0 +1,4 @@
+dataset,n_records,n_cell_lines,n_drug_ids,n_breast_cell_lines,n_duplicate_line_drug_pairs,missing_pct_LN_IC50,missing_pct_AUC,n_unmapped_cell_lines,missing_pct_response,n_genes,missing_pct_expression,notes
+GDSC2 r8.5 fitted,242036.0,969,295.0,51,0.0,0.0,0.0,,,,,
+CTRPv2 raw replicates,12470175.0,847,532.0,40,,,,5.0,0.0,,,
+CMP RNA-seq (breast models),,72,,72,,,,,,41148.0,10.798,chosen source per model: Broad=68; Sanger=4

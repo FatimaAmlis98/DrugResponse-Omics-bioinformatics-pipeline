@@ -1,0 +1,5 @@
+dataset,drug,compound,compound_ids,relation,response_metrics,n_cell_lines_any_tissue,n_breast_cell_lines,n_breast_with_expression,n_breast_duplicate_records,pct_breast_ln_ic50_above_max_conc,conc_range_uM,min_detectable_rho_alpha05,target,meets_target,n_breast_curves_below_min_doses
+GDSC2,paclitaxel,Paclitaxel,1080,same compound,LN_IC50; AUC,958,50,49,0.0,42.0,1e-05-0.1,0.391,20,True,
+CTRPv2,paclitaxel,paclitaxel,paclitaxel,same compound,viability replicates (AUC computed downstream),799,34,34,,,0.002-66,0.465,15,True,0.0
+GDSC2,epirubicin,Epirubicin,1511,same compound,LN_IC50; AUC,958,50,49,0.0,42.0,0.001-10,0.391,20,True,
+CTRPv2,epirubicin,doxorubicin,doxorubicin,"class proxy (anthracycline; within-class, cross-compound)",viability replicates (AUC computed downstream),809,36,36,,,0.002-66,0.452,15,True,0.0

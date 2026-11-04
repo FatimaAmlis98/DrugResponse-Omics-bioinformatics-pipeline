@@ -56,3 +56,4 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/build_literature_table.py" = ["E501"]
+"scripts/build_manuscript.py" = ["E501"]

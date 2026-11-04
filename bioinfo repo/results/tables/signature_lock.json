@@ -1,0 +1,10 @@
+{
+  "locked_utc": "2026-11-03T15:12:08Z",
+  "software_version": "0.1.0.dev0",
+  "sha256_drug_gene_direction": "080e5a7eefffa003727c88d2e50575f341ba21f221b290340c419a17c6a5b9de",
+  "n_genes": {
+    "paclitaxel": 50,
+    "epirubicin": 50
+  },
+  "rule": "top 50 same-sign genes by |mean(rho_LN_IC50, rho_AUC)| among discovery hits (FDR<0.10 either metric), else among all same-sign genes"
+}

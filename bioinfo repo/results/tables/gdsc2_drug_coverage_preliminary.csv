@@ -1,0 +1,10 @@
+drug,role,compound_ids_in_annotation,drug_id,drug_name,n_lines_all_tissues,n_breast_lines,n_breast_with_cmp_rnaseq_flag,n_breast_duplicates,missing_ln_ic50,min_conc_uM,max_conc_uM,pct_breast_ic50_above_max_conc,min_detectable_rho_alpha05,meets_discovery_target,note
+paclitaxel,primary,11;1080,1080,Paclitaxel,958.0,50,49.0,0.0,0.0,1e-05,0.1,42.0,0.387,True,
+doxorubicin,primary,133;1386,,,,0,,,,,,,,,no GDSC2 response records (annotation IDs are GDSC1-only)
+docetaxel,alternative,1007;1819,1007,Docetaxel,967.0,51,50.0,0.0,0.0,1.2e-05,0.0125,66.7,0.384,True,
+docetaxel,alternative,1007;1819,1819,Docetaxel,670.0,38,38.0,0.0,0.0,0.003002,3.0,28.9,0.441,True,
+epirubicin,alternative,1511,1511,Epirubicin,958.0,50,49.0,0.0,0.0,0.001001,10.0,42.0,0.387,True,
+vinorelbine,alternative,140;2048,2048,Vinorelbine,956.0,50,49.0,0.0,0.0,9.8e-05,0.1,46.0,0.387,True,
+gemcitabine,alternative,135;1190;1393,1190,Gemcitabine,960.0,50,49.0,0.0,0.0,0.0001,10.0,56.0,0.387,True,
+cisplatin,alternative,1005;1496,1005,Cisplatin,760.0,50,50.0,0.0,0.0,0.003906,8.0,94.0,0.387,True,
+5-fluorouracil,alternative,179;1073,1073,5-Fluorouracil,968.0,51,50.0,0.0,0.0,0.019531,32.0,90.2,0.384,True,

@@ -1,0 +1,3 @@
+accession,probes_in_matrix,log2_applied,raw_max,single_gene_probes_complete,genes,n_samples
+GSE25065,22283,False,21.0321122,19933,12502,198
+GSE20271,22283,True,31168.7,19933,12502,178

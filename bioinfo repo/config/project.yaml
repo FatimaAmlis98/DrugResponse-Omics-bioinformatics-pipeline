@@ -26,8 +26,7 @@ config_files:
 cancer_filters:
   breast:
     gdsc_tcga_desc: ["BRCA"]            # GDSC 'TCGA_DESC' / Cell Model Passports cancer_type
-    depmap_oncotree_lineage: ["Breast"] # DepMap Model.csv 'OncotreeLineage'
-    ctrp_primary_site: ["breast"]       # CTRP v20.meta.per_cell_line 'ccle_primary_site'
+    cmp_tissue: ["Breast"]              # Cell Model Passports model_list 'tissue'
 
 # Phase 2 go/no-go targets (project-specific feasibility targets, NOT universal rules).
 feasibility:
@@ -35,6 +34,13 @@ feasibility:
   min_replication_cell_lines_per_drug: 15   # CTRP breast lines with response AND expression
   min_clinical_cohorts: 1                   # interpretable pre-treatment cohort with pCR labels
   max_missing_response_fraction: 0.2
+  min_ctrp_doses_per_curve: 8               # distinct doses with viability values
+
+expression:
+  source: cell_model_passports              # approved 2026-11-03 (DepMap not scriptable)
+  # One sequencing source per model: Broad first (68 of 72 breast models), Sanger only
+  # when Broad is absent. Robustness: drop Sanger-only models.
+  source_priority: ["Broad", "Sanger"]
 
 acquisition:
   timeout_seconds: 120
