@@ -1,0 +1,11 @@
+metric,value
+curves_evaluated,363747
+median_step_all_curves,0.30103
+log10(2),0.30103
+ln(2),0.69315
+fraction_curves_step_within_0.01_of_log10(2),0.9923
+fraction_curves_step_within_0.01_of_ln(2),0.0
+dose_min,-5.3979
+dose_max,2.7782
+linear_range_uM_if_log10,4e-06-600
+conclusion,dose = log10(concentration in µM)

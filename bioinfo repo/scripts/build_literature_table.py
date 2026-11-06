@@ -268,7 +268,11 @@ OVERRIDES = {
     "L15": {"title": "oncoPredict: an R package for predicting in vivo or cancer patient drug response and biomarkers from cell line screening data"},
     "L17": {"title": "The impact of violating the independence assumption in meta-analysis on biomarker discovery",
             "venue": "Frontiers in Genetics 13"},
-    "L18": {"authors": "Smirnov P; Nair SK; Abbas-Aghababazadeh F; Feizi N; Smith I; Pugh TJ; Haibe-Kains B"},
+    "L18": {"authors": "Smirnov P; Nair SK; Abbas-Aghababazadeh F; Feizi N; Smith I; Pugh TJ; Haibe-Kains B",
+            "methods": "Tissue-specific meta-analysis of univariable expression biomarkers across 7 screens; network distance to drug target (pathway co-membership); clinical assessment in 10 datasets",
+            "main_findings": "4,338 biomarkers across 8 tissues and 34 drugs; biomarkers closer than random to drug targets in a pathway co-membership network, but functional relationship to the target did NOT predict cross-study reproducibility; ODC1 expression predictive of neoadjuvant paclitaxel response in breast cancer in 2 clinical studies (>200 patients each)",
+            "similarity_to_project": "Very high: closest competitor (breast, paclitaxel, cross-study reproducibility, clinical transport). Distinct: tests pathway PROXIMITY of single genes, not reproducibility of pathway-AGGREGATED features against a random-set null",
+            "verification": "abstract read via Europe PMC (2026-11-06); full text blocked by bioRxiv (HTTP 1015) and not read"},
     "L23": {"title": "Benchmarking community drug response prediction models: datasets, models, tools, and metrics for cross-dataset generalization analysis",
             "verification": "title from Zenodo record 10.5281/zenodo.15258883 description; arXiv API rate-limited (HTTP 429) on 2026-11-04 - verify author list"},
     "L26": {"authors": "Nader K; Ianevski F; Ianevski A; Aittokallio T"},
@@ -280,6 +284,8 @@ OVERRIDES = {
     "L36": {"title": "Identified the novel resistant biomarkers for taxane-based therapy for triple-negative breast cancer",
             "authors": "Chou CW; Huang YM; Chang YJ; Huang CY; Hung CS"},
     "L40": {"venue": "Journal of Cancer 8(16):3131"},
+    "L16": {"verification": "full text read (PMC5655668, 2026-11-06): gene/isoform-level meta-analysis; pathways mentioned only to interpret single biomarkers; no pathway-level reproducibility test"},
+    "L03": {"verification": "full text read (PMC13168506, 2026-11-06): prediction benchmark; pathways appear only in related work and as an optional gene filter; no gene-vs-pathway reproducibility test"},
 }
 NOT_FULLY_VERIFIED = {"L23"}
 

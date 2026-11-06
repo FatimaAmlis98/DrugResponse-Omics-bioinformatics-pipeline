@@ -28,6 +28,7 @@
 
 - **Safikhani 2017 (L16)** meta-analysed CCLE and GDSC expression-response associations and validated them in independent **breast** screens (GRAY, UHN). One validated (isoform) biomarker was for **paclitaxel**.
 - **The 2022 meta-analysis preprint (L18)** extends this to seven screens, including the breast-specific GRAY and UHNBreast screens, and reports thousands of putative robust transcriptomic biomarkers.
+  - *Update 2026-11-06 (abstract re-read via Europe PMC; full text blocked by bioRxiv):* Smirnov et al. also report that biomarkers lie closer than random to drug targets in a pathway co-membership network, but that this functional proximity does **not** predict cross-study reproducibility. They report ODC1 as predictive of neoadjuvant paclitaxel response in two breast cohorts. This is the closest prior work to our H1, though it tests pathway proximity of single genes, not pathway-aggregated features against a random-set null.
 - **Implication:** "Find gene-expression biomarkers of paclitaxel response and check that they replicate across screens" **is not novel**. Our gene-level work is a necessary building block, not the contribution.
 
 ## 4. Cell-line-to-patient transport (L02, L12–L15, L27, L29, L30, L33)

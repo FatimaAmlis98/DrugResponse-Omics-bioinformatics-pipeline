@@ -69,7 +69,7 @@ Direction check: LN_IC50 and AUC are strongly positively correlated, so **higher
 
 **Concern: CTRP paclitaxel replicates agree much less well** (median ρ 0.62, minimum 0.09) than doxorubicin (0.95). A likely explanation is the flat, plateaued viability curves typical of taxanes, where rank agreement between replicates is low even when both replicates are similar in level. This is not verified. It makes the paclitaxel replication outcome noisier and will be reported as a limitation. No curves were removed: there is no pre-registered threshold, and choosing one now would be data-driven.
 
-**Assumption, not verifiable from the file:** CTRP `dose` is log10 µM. It is consistent with the CTRP top concentration range, and the shared-range analysis depends on it.
+**Dose units (verified):** CTRP `dose` is log10 µM. This was an assumption at the time of this report; it was confirmed on 2026-11-06 (`scripts/check_ctrp_dose_units.py`, `results/tables/ctrp_dose_unit_check.csv`): consecutive doses differ by exactly log10(2) in 99.2 % of 363,747 CTRP curves, matching CTRP's 2-fold dilution series (0 % match ln(2)), and the redistributors' code works in µM. The shared-range analysis depends on it.
 
 ## 4. Clinical data
 - Only the **GPL96 probe → gene map** was built: 22,283 probes, of which 19,933 map to a single gene and 18,956 have a symbol among the retained RNA-seq genes.

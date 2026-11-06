@@ -1,0 +1,12 @@
+quantity,published,geo,match
+patients_enrolled_randomised,273,not in GEO,n/a (pre-genomic attrition)
+randomised_T/FAC,138,not in GEO,n/a (pre-genomic attrition)
+randomised_FAC,135,not in GEO,n/a (pre-genomic attrition)
+analysed_with_response_and_genomic_prediction,178,178,True
+received_T/FAC,91,91,True
+received_FAC,87,87,True
+pCR_received_T/FAC,19,19,True
+pCR_received_FAC,7,7,True
+ER_positive,98,98,True
+ER_negative,80,80,True
+HER2_overexpressed,26,26,True

@@ -29,6 +29,13 @@
 
 Missing signature genes (11 and 16) are not represented on HG-U133A by a single-gene probe.
 
+### GSE20271 checked against the trial publication (2026-11-06)
+Every GEO count used here matches Tabchy et al. 2010 (Clin Cancer Res 16:5351; Table 1 of PMC4181852): 178 analysed cases; 91 T/FAC and 87 FAC received; pCR 19 and 7; ER+ 98 and ER− 80; HER2-overexpressed 26 (`results/tables/gse20271_publication_check.csv`, `scripts/check_gse20271_publication.py`). The paper explains the attrition from 273 randomised patients: 36 were excluded for eligibility violations, 204 aspirates yielded usable RNA, and 5 arrays failed QC.
+
+The paper also reports benchmarks in the same 178 patients:
+- its dedicated 30-gene predictor (DLDA-30): AUC 0.711 (T/FAC) and 0.584 (FAC);
+- a clinical nomogram (age, tumour size, grade, ER): AUC 0.89 (T/FAC) and 0.82 (FAC).
+
 ## 3. Results (`results/tables/clinical_validation.csv`)
 
 AUROC is for pCR using **−score**, so AUROC > 0.5 means "lower cell-line resistance score → more pCR", the direction expected from cell lines. CIs come from 2,000 bootstraps. OR is per SD of score; OR < 1 means a higher resistance score goes with less pCR.
