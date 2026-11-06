@@ -41,6 +41,7 @@ RES = REPORTS_DIR / "statistical_results"
 LEDGER = PROCESSED_DIR / "provenance.jsonl"
 PARAMS = {
     "expression_residualized": True,
+    "universe": "Hallmark genes only (D16)",
     "residual_bins": 20,
     "permutations": 1000,
     "min_size": 15,
@@ -60,7 +61,26 @@ def ensembl_to_symbol() -> pd.Series:
 
 
 def gsea(ranking: pd.Series, sets) -> pd.DataFrame:
-    return prerank(ranking, sets, PARAMS["seed"], PARAMS["permutations"], PARAMS["min_size"], PARAMS["max_size"])
+    """Preranked GSEA within the Hallmark gene universe (decision D16).
+
+    Ranking against all genes compares annotated program genes with many unannotated ones (non-coding,
+    pseudogenes) that do not share the global repression seen on CPT-11, so almost every Hallmark set
+    looked down-regulated even after expression matching. Restricting the ranking to genes in any
+    Hallmark set asks whether a program changes more than other annotated programs.
+    """
+    universe = {g for genes in sets.values() for g in genes}
+    r = ranking[ranking.index.isin(universe)]
+    return prerank(r, sets, PARAMS["seed"], PARAMS["permutations"], PARAMS["min_size"], PARAMS["max_size"])
+
+
+def global_program_shift(ranking: pd.Series, sets) -> dict[str, float]:
+    """Median expression-residualised statistic of Hallmark genes vs all other genes (global question)."""
+    universe = {g for genes in sets.values() for g in genes}
+    inside = ranking.index.isin(universe)
+    return {
+        "median_hallmark_genes": float(ranking[inside].median()),
+        "median_other_genes": float(ranking[~inside].median()),
+    }
 
 
 def main() -> int:
@@ -78,6 +98,9 @@ def main() -> int:
     rw = residualize_by_expression(w["stat"], np.log10(w["baseMean"] + 1))
     rt = rt.rename(index=sym).loc[lambda s: s.index.isin(sym.values)]
     rw = rw.rename(index=sym).loc[lambda s: s.index.isin(sym.values)]
+    glob = {"PDX_CPT11_on_drug": global_program_shift(rt, sets), "PDX_CPT11_regrowth": global_program_shift(rw, sets)}
+    (OUT / "global_program_shift.json").write_text(json.dumps(glob, indent=2))
+    written.append(OUT / "global_program_shift.json")
     tables["PDX_CPT11"] = classify_pathway_persistence(gsea(rt, sets), gsea(rw, sets), PARAMS["fdr"])
 
     # 2. CRC organoids, per drug

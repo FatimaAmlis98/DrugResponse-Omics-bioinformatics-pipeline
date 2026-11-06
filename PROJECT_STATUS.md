@@ -43,22 +43,31 @@
 | Oliveira, MSI organoid, Exp 2 (3 weeks drug-free) | ERKi, oxaliplatin | ERKi 0.82–0.89; oxaliplatin 0.13 | Uninformative (~10 clones) | E2 |
 | Oliveira, MSS organoid, Exp 2 | ERKi, oxaliplatin | ERKi 0.24–0.45; oxaliplatin 0.50–0.94 | Uninformative (3–16 clones) | E2 |
 | GSE279162, melanoma (n = 1/arm) | Cisplatin/doxorubicin + 2-week holiday | Shift 7–10 vs noise 2.0 (no on-drug sample) | Selection 0.27 (cisplatin), 0.01 (doxorubicin) | E2 |
-| Pathways (Hallmark) | PDX + organoids | **E4:** TNF-α/NF-κB and EMT persistently down in both CRC models (different drugs); up in melanoma | | E4 (2 pathways) |
+| Pathways (Hallmark; D15–D16 corrected) | PDX + organoids | PDX: TNF-α/NF-κB, hypoxia, apoptosis persistently down (E3); proliferation programs reversed. Organoid: OXPHOS up (trametinib), hypoxia up (MK-2206). **No E4.** | | E3 |
+| GSE253739, melanoma sequential (n = 1) | Round 1 → round 2, incl. cisplatin → cisplatin | n/a (no untreated sample) | Selection −0.12 to 0.22; fates concordant after cisplatin, drug-specific after DabTram | exploratory |
 
 **Pattern so far (descriptive):**
 1. Expression persistence after withdrawal ranges from about 0 to about 0.9. It is **drug- and model-specific**; there is no chemo vs targeted rule (oxaliplatin: 0.13 in MSI, 0.50–0.94 in MSS).
 2. Where clone complexity allows the decomposition (melanoma; MSS Exp 1), strong clonal selection coexists with expression shifts that are mostly within-lineage.
-3. Only 2 pathways meet E4, both down-regulated in CRC. Melanoma goes the other way.
+3. After correcting for a global expression-dependent shift (D15–D16), **no pathway is reproduced across independent studies**. The earlier E4 calls were artefacts.
+
+## Done since the last update
+- GSE253739 analysis, with split-baseline clone-fate concordance (D17)
+- Corrected pathway analysis (D15, D16)
+- Publication figures 1–5 (`reports/figures/`, PNG and PDF)
+- Streamlit app (`streamlit run app/Home.py`; 7 pages, smoke-tested)
+- Manuscript framework with all sections filled (`reports/manuscript/manuscript_draft.md`)
 
 ## Next recommended action
-1. **Sensitivity analyses:**
+1. **Sensitivity analyses for the single-cell results:**
    - organoid responsive-gene threshold
-   - leaving out the dominant clone (melanoma, MSS Exp 1)
-   - QC and depth parameters
-2. **GSE253739:** lineage dynamics under sequential treatment, including the cisplatin → cisplatin second exposure.
-3. **Figures** (Part 11): design and evidence landscape, persistence by study, decomposition, pathway E-levels.
-4. **Streamlit app** reading only the result files.
-5. **Manuscript framework** (Part 14).
+   - leaving out the dominant clone
+   - depth (1,000 / 2,000 UMIs)
+2. **Figure legends file** (Part 11: legend, methods, source, script and limitations per figure).
+3. **Snakemake workflow** wrapping the scripts (Part 12).
+4. **Final repository audit** (Part 9 of the master prompt):
+   - clean-environment install test
+   - README run instructions
 
 ## Outstanding issues
 - Single-cell datasets have n = 1 per condition, so evidence there is exploratory.

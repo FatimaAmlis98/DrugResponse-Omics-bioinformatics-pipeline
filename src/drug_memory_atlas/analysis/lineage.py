@@ -128,3 +128,38 @@ def clone_bootstrap_shares(
         )
         draws.append(vector_shares(d))
     return pd.DataFrame(draws).quantile(list(quantiles))
+
+
+def split_baseline_concordance(
+    n1: np.ndarray, n_a: np.ndarray, n_b: np.ndarray, rng: np.random.Generator, n_splits: int = 200, pc: float = 0.5
+) -> dict[str, float]:
+    """Concordance of clone fates under two treatments without shared baseline noise.
+
+    Enrichment under A and under B both divide by the clone's round-1 count; using the same observed
+    count for both makes its sampling noise appear as a positive correlation. Here each clone's
+    round-1 cells are split at random into two halves (binomial thinning, identical to a random split
+    of its cells); half 1 is the baseline for A, half 2 for B, so the two enrichments share no
+    sampling noise. Spearman rho is averaged over ``n_splits`` random splits; the reported interval
+    is the 2.5-97.5% range across splits (split variability, not a confidence interval).
+    """
+    from scipy.stats import spearmanr
+
+    n1, n_a, n_b = (np.asarray(v, dtype=int) for v in (n1, n_a, n_b))
+    if not (n1.shape == n_a.shape == n_b.shape) or n1.size < 5:
+        raise ValueError("need matched clone vectors with at least 5 clones")
+    rhos = []
+    for _ in range(n_splits):
+        h1 = rng.binomial(n1, 0.5)
+        h2 = n1 - h1
+        ea = np.log(n_a + pc) - np.log(h1 + pc)
+        eb = np.log(n_b + pc) - np.log(h2 + pc)
+        rhos.append(spearmanr(ea, eb)[0])
+    rhos = np.asarray(rhos)
+    naive = spearmanr(np.log(n_a + pc) - np.log(n1 + pc), np.log(n_b + pc) - np.log(n1 + pc))[0]
+    return {
+        "rho_split": float(np.nanmean(rhos)),
+        "rho_split_low": float(np.nanquantile(rhos, 0.025)),
+        "rho_split_high": float(np.nanquantile(rhos, 0.975)),
+        "rho_naive_shared_baseline": float(naive),
+        "n_clones": int(n1.size),
+    }

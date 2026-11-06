@@ -1,5 +1,8 @@
 {
   "parameters": {
+    "expression_residualized": true,
+    "universe": "Hallmark genes only (D16)",
+    "residual_bins": 20,
     "permutations": 1000,
     "min_size": 15,
     "max_size": 500,

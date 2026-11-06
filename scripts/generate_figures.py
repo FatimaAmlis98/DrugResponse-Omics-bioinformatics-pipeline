@@ -301,7 +301,7 @@ def fig5_pathways():
         tables.setdefault(t, pd.read_csv(RES / "pathways" / f"gsea_{t}.csv", index_col=0))
         mat[c] = tables[t][k]
         fdr[c] = tables[t][k.replace("nes", "fdr")]
-    keep = ev.index[ev.evidence_level.isin(["E4", "E3"])]
+    keep = ev.index[ev.evidence_level.isin(["E4", "E3", "E2"])]
     keep = [p for p in mat.index if p in keep]
     keep = sorted(keep, key=lambda p: (ev.loc[p, "evidence_level"] != "E4", -abs(mat.loc[p].iloc[1])))
     m = mat.loc[keep]
@@ -314,8 +314,12 @@ def fig5_pathways():
             if f.iat[i, j] < 0.05:
                 ax.scatter(j, i, s=4, color=style.INK, zorder=3)
     ax.set_xticks(range(m.shape[1]), [c.replace("\n", " ") for c in m.columns], fontsize=6)
-    plt.setp(ax.get_xticklabels(), rotation=40, ha="left", rotation_mode="anchor")
+
     ax.xaxis.tick_top()
+    for tick in ax.xaxis.get_major_ticks():  # labels drawn at the top are label2
+        tick.label2.set_rotation(40)
+        tick.label2.set_horizontalalignment("left")
+        tick.label2.set_rotation_mode("anchor")
     ylabels = [f"{p.replace('HALLMARK_', '').replace('_', ' ').lower()}  [{ev.loc[p, 'evidence_level']}]" for p in keep]
     ax.set_yticks(range(len(keep)), ylabels, fontsize=6.5)
     for lab in ax.get_yticklabels():

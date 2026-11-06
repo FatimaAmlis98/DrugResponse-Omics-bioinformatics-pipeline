@@ -27,13 +27,13 @@ import sys
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-from scipy.stats import spearmanr
 
 from drug_memory_atlas.analysis.lineage import (
     clone_bootstrap_shares,
     clone_frequencies,
     decompose_shift,
     diversity,
+    split_baseline_concordance,
     vector_shares,
 )
 from drug_memory_atlas.config import PROCESSED_DIR, RAW_DIR, REPORTS_DIR
@@ -56,6 +56,7 @@ PARAMS = {
     "fate_min_cells_round1": 5,
     "pseudocount": 0.5,
     "n_boot": 100,
+    "concordance_splits": 200,
     "seed": 20261104,
 }
 DRUGS = ["Cisplatin", "CoCl2", "DabTram"]
@@ -109,7 +110,48 @@ def fate_table(obs: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def fate_concordance(fates: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    """Do clones fare alike under two different second treatments (same first treatment)?
+
+    Uses split_baseline_concordance: the round-1 baseline is split at random into independent halves
+    so that its sampling noise cannot induce a positive correlation (the naive value is kept for
+    comparison). Writes clone_fate_concordance.csv.
+    """
+    rows = []
+    for first in DRUGS:
+        f = fates[fates["first"] == first]
+        n1 = f.drop_duplicates("clone").set_index("clone").cells_round1
+        n2 = f.pivot(index="clone", columns="second", values="cells_round2").loc[n1.index]
+        for s1, s2 in itertools.combinations(DRUGS, 2):
+            res = split_baseline_concordance(
+                n1.to_numpy(),
+                n2[s1].to_numpy(),
+                n2[s2].to_numpy(),
+                rng,
+                PARAMS["concordance_splits"],
+                PARAMS["pseudocount"],
+            )
+            rows.append({"first": first, "second_a": s1, "second_b": s2, **res})
+    conc = pd.DataFrame(rows)
+    conc.to_csv(OUT / "clone_fate_concordance.csv", index=False)
+    return conc
+
+
 def main() -> int:
+    if "--concordance-only" in sys.argv:
+        conc = fate_concordance(pd.read_csv(OUT / "clone_fates.csv.gz"), np.random.default_rng(PARAMS["seed"]))
+        append_record(
+            ProvenanceRecord.for_file(
+                OUT / "clone_fate_concordance.csv",
+                inputs=[str(OUT / "clone_fates.csv.gz")],
+                step="gse253739_concordance",
+                parameters=PARAMS,
+                source_ids=[ACC],
+            ),
+            LEDGER,
+        )
+        print(conc.round(3).to_string(index=False))
+        return 0
     OUT.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(PARAMS["seed"])
     a = load_all()
@@ -183,23 +225,7 @@ def main() -> int:
     # clone-level fate concordance
     fates = fate_table(obs)
     fates.to_csv(OUT / "clone_fates.csv.gz", index=False)
-    conc = []
-    for first in DRUGS:
-        wide = fates[fates["first"] == first].pivot(index="clone", columns="second", values="log2_enrichment")
-        for s1, s2 in itertools.combinations(DRUGS, 2):
-            rho, p = spearmanr(wide[s1], wide[s2])
-            conc.append(
-                {
-                    "first": first,
-                    "second_a": s1,
-                    "second_b": s2,
-                    "n_clones": len(wide),
-                    "spearman_rho": float(rho),
-                    "pvalue": float(p),
-                }
-            )
-    conc = pd.DataFrame(conc)
-    conc.to_csv(OUT / "clone_fate_concordance.csv", index=False)
+    conc = fate_concordance(fates, rng)
 
     (OUT / "run_parameters.json").write_text(json.dumps({"parameters": PARAMS, "n_genes": len(genes)}, indent=2))
     for p in OUT.iterdir():

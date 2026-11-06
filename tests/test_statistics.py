@@ -56,3 +56,20 @@ def test_bootstrap_ci_contains_point_and_is_reproducible():
     assert a == b
     point, lo, hi = a
     assert lo <= point <= hi
+
+
+def test_split_baseline_concordance_removes_shared_noise():
+    from drug_memory_atlas.analysis.lineage import split_baseline_concordance
+
+    rng = np.random.default_rng(5)
+    size = rng.lognormal(1.8, 0.4, 300)  # true clone size; fates under A and B independent
+    n1 = rng.poisson(size)  # observed round-1 count, shared by both enrichments
+    n_a = rng.poisson(size * rng.lognormal(0, 0.3, 300))
+    n_b = rng.poisson(size * rng.lognormal(0, 0.3, 300))
+    res = split_baseline_concordance(n1, n_a, n_b, np.random.default_rng(1), n_splits=100)
+    assert res["rho_naive_shared_baseline"] > 0.25  # spurious positive correlation
+    assert abs(res["rho_split"]) < 0.1  # removed when baselines are independent halves
+    fit = rng.lognormal(0, 0.8, 300)  # shared fitness: real concordance must survive
+    n_a2 = rng.poisson(size * fit * rng.lognormal(0, 0.3, 300))
+    n_b2 = rng.poisson(size * fit * rng.lognormal(0, 0.3, 300))
+    assert split_baseline_concordance(n1, n_a2, n_b2, np.random.default_rng(2), n_splits=100)["rho_split"] > 0.4

@@ -1,0 +1,10 @@
+{
+  "PDX_CPT11_on_drug": {
+    "median_hallmark_genes": -0.6152269549586475,
+    "median_other_genes": 0.13663244870190605
+  },
+  "PDX_CPT11_regrowth": {
+    "median_hallmark_genes": -0.0764508853433657,
+    "median_other_genes": 0.023361869267267278
+  }
+}
