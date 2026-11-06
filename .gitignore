@@ -27,3 +27,4 @@ venv/
 .vscode/
 .idea/
 data/external/
+reports/tests_passed.txt
