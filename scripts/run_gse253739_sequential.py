@@ -55,7 +55,7 @@ PARAMS = {
     "min_cells_per_clone": 3,
     "fate_min_cells_round1": 5,
     "pseudocount": 0.5,
-    "n_boot": 200,
+    "n_boot": 100,
     "seed": 20261104,
 }
 DRUGS = ["Cisplatin", "CoCl2", "DabTram"]
