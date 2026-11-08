@@ -79,7 +79,7 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
   - split-baseline concordance (removes spurious correlation, keeps real correlation);
   - all 7 app pages.
 - **`ruff check .`** is clean.
-- **Clean-environment install:** see §7.
+- **Clean-environment install:** passed (§7).
 
 ## 5. Known limitations
 
@@ -101,7 +101,12 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 
 ## 7. Clean-environment check
 
-See the "Clean install" section appended below when it completes.
+Passed on 2026-11-08:
+1. Fresh Python 3.13 virtual environment.
+2. `pip install -e ".[analysis,app,dev]"` completed with no dependency errors.
+3. All 60 tests passed in that environment, and `ruff check .` was clean.
+
+R and SeuratObject are system dependencies (installed via apt) and are needed only to export the organoid Seurat objects.
 
 ## 8. Recommended next research steps
 
