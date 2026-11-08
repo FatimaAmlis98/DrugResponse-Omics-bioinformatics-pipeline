@@ -59,12 +59,9 @@
 - Manuscript framework with all sections filled (`reports/manuscript/manuscript_draft.md`)
 
 ## Next recommended action
-1. **Sensitivity analyses for the single-cell results:**
-   - organoid responsive-gene threshold
-   - leaving out the dominant clone
-   - depth (1,000 / 2,000 UMIs)
-2. **Figure legends file** (Part 11: legend, methods, source, script and limitations per figure).
-3. **Snakemake workflow** wrapping the scripts (Part 12).
+1. ~~Single-cell sensitivity analyses~~ Done (`reports/statistical_results/sensitivity_singlecell/`).
+2. ~~Figure legends~~ Done (`reports/figures/figure_legends.md`).
+3. ~~Snakemake workflow~~ Done (`workflows/Snakefile`; dry-run validated, not executed end to end).
 4. **Final repository audit** (Part 9 of the master prompt):
    - clean-environment install test
    - README run instructions
