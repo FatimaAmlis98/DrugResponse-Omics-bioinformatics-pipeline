@@ -1,0 +1,13 @@
+{
+  "batch": "MSI",
+  "parameters": {
+    "qc_nmads": 4.0,
+    "max_mito_floor": 20.0,
+    "depth": 1500,
+    "min_detect_frac": 0.05,
+    "min_abs_effect": 0.5,
+    "min_cells_per_clone": 3,
+    "n_boot": 300,
+    "seed": 20261103
+  }
+}

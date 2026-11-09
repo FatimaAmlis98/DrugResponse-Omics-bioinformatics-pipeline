@@ -1,0 +1,14 @@
+{
+  "parameters": {
+    "expression_residualized": true,
+    "universe": "Hallmark genes only (D16)",
+    "residual_bins": 20,
+    "permutations": 1000,
+    "min_size": 15,
+    "max_size": 500,
+    "fdr": 0.05,
+    "seed": 20261103
+  },
+  "gene_sets": "https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2024.1.Hs/h.all.v2024.1.Hs.symbols.gmt",
+  "gene_sets_sha256": "ee2463540042078bfa3f67828e1e223bb354446d9fbb4d22845866835ba5c772"
+}
