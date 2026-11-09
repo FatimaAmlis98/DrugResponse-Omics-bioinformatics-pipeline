@@ -20,6 +20,13 @@ Details:
 
 ## Repository layout
 
+This project lives in the `drug-memory-atlas/` folder of the repository, next to the separate DrugResponse-Omics pipeline in `bioinfo repo/`. Run every command below from inside it:
+
+```bash
+cd drug-memory-atlas
+```
+
+
 ```
 config/datasets.yaml        condition dictionary (every mapping cites its source)
 src/drug_memory_atlas/      package: data, preprocessing, analysis, statistics, visualization, CLI
