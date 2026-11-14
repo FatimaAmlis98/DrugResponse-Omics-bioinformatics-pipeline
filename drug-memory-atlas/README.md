@@ -41,7 +41,7 @@ data/                       raw/interim/processed data (not committed)
 
 ## Installation
 
-Python ≥ 3.11 is required (developed on 3.13).
+Python ≥ 3.12 is required (the pinned `anndata` needs 3.12; developed on 3.13, tested in CI on 3.12).
 
 ```bash
 python -m pip install -e ".[analysis,app,dev]"
