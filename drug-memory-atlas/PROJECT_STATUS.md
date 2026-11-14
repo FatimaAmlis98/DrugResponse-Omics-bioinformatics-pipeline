@@ -61,7 +61,7 @@
 ## Next recommended action
 1. ~~Single-cell sensitivity analyses~~ Done (`reports/statistical_results/sensitivity_singlecell/`).
 2. ~~Figure legends~~ Done (`reports/figures/figure_legends.md`).
-3. ~~Snakemake workflow~~ Done (`workflows/Snakefile`; dry-run validated, not executed end to end).
+3. ~~Snakemake workflow~~ Done (`workflows/Snakefile`); full end-to-end run on 2026-11-14 reproduced all 49 result tables (`reports/reproducibility_check.md`).
 4. **Final repository audit** (Part 9 of the master prompt):
    - clean-environment install test
    - README run instructions

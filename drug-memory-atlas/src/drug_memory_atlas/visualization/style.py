@@ -64,7 +64,9 @@ def save(fig, out_dir: Path, name: str) -> list[Path]:
     paths = []
     for ext in ("png", "pdf"):
         p = out_dir / f"{name}.{ext}"
-        fig.savefig(p, dpi=300, bbox_inches="tight")
+        # No creation date in PDFs, so regenerating a figure from the same results gives identical bytes
+        meta = {"CreationDate": None} if ext == "pdf" else None
+        fig.savefig(p, dpi=300, bbox_inches="tight", metadata=meta)
         paths.append(p)
     plt.close(fig)
     return paths

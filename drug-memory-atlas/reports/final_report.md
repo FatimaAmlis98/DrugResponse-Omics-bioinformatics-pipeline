@@ -13,7 +13,7 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 | Package `drug_memory_atlas` | `src/` | config; provenance ledger (SHA-256 per output); verified downloads with resume; GEO parsing; metadata schema with explicit condition mapping; QC; depth equalisation; DESeq2 wrapper; persistence/reversibility metrics; shift-share lineage decomposition; clone bootstrap; split-baseline concordance; expression-matched GSEA; E0–E5 evidence rules; CLI |
 | Large-archive streaming | `scripts/stream_extract_archive.py` | Extracted 5 GB from a 37 GB Zenodo archive with parallel range requests; whole-archive MD5 verified |
 | Analyses | `scripts/run_*.py` | GSE145356 (bulk, replicated), Oliveira 2025 organoids (3 cohorts), GSE279162 and GSE253739 (melanoma, lineage), pathways, sensitivity analyses |
-| Workflow | `workflows/Snakefile` | Explicit inputs and outputs per stage; dry-run validated with Snakemake 9.1.1 |
+| Workflow | `workflows/Snakefile` | Explicit inputs and outputs per stage; run end to end with Snakemake 9.1.1 (all 49 result tables reproduced) |
 | Figures | `reports/figures/` | 5 figures (PNG and PDF); validated colour palette; legends in `figure_legends.md` |
 | App | `app/` | Streamlit, 7 pages, reads result files only, states when an analysis is unavailable |
 | Manuscript framework | `reports/manuscript/manuscript_draft.md` | Every number cites its source file |
@@ -94,7 +94,7 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 
 ## 6. Remaining work
 
-1. Execute the Snakemake workflow end to end on a fresh machine (only dry-run validated here).
+1. ~~Run the Snakemake workflow end to end~~ Done 2026-11-14: all 20 jobs completed and all 49 result tables reproduced exactly (`reports/reproducibility_check.md`). Not yet repeated on a different machine.
 2. ~~Documented literature search~~ Done 2026-11-14 (`reports/novelty/systematic_search/`). It found 17 new relevant studies and lowered the novelty rating to 3.5/10 (see the novelty assessment, revision 3).
 3. Read in full the closest studies the search found, and position the work against them before writing the introduction:
    - PanDTP-12 (10.3389/fbinf.2026.1882238)

@@ -83,7 +83,7 @@ python -m drug_memory_atlas.cli harmonize --dataset GSE145356
 python scripts/run_gse145356_persistence.py
 ```
 
-Or run the whole pipeline with Snakemake (it reruns only what is out of date):
+Or run the whole pipeline with Snakemake (it reruns only what is out of date). A full rerun on 2026-11-14 reproduced all 49 result tables exactly; see `reports/reproducibility_check.md`. To check a rerun yourself, use `python scripts/compare_to_committed.py`.
 
 ```bash
 snakemake -s workflows/Snakefile --directory . --cores 1
