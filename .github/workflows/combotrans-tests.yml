@@ -22,6 +22,36 @@ jobs:
       - run: pip install -e ".[api,dashboard,dev]"
       - name: Unit, integration, scientific-validation and regression tests
         run: pytest -q --cov=combotrans --cov-report=term
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # throwaway credentials for a service container that exists only for this job
+          POSTGRES_USER: combotrans
+          POSTGRES_PASSWORD: combotrans
+          POSTGRES_DB: combotrans_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U combotrans"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      COMBOTRANS_TEST_POSTGRES_URL: postgresql+psycopg://combotrans:combotrans@localhost:5432/combotrans_test
+    defaults:
+      run:
+        working-directory: combo-trans
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev,postgres]"
+      # the SQLite cases run in the `tests` job; fail here if the PostgreSQL cases were skipped
+      - name: Migrations and repositories on PostgreSQL
+        run: pytest -q tests/integration/test_database.py -k postgresql -rs | tee pg.log && ! grep -q "skipped" pg.log
   docker:
     runs-on: ubuntu-latest
     defaults:
