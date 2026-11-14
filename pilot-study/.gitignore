@@ -7,3 +7,4 @@ data/raw/**
 !data/raw/
 !data/raw/MANIFEST.tsv
 !data/raw/CHECKPOINT.md
+data/interim/
