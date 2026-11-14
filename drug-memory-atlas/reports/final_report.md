@@ -96,12 +96,9 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 
 1. ~~Run the Snakemake workflow end to end~~ Done 2026-11-14: all 20 jobs completed and all 49 result tables reproduced exactly (`reports/reproducibility_check.md`). Not yet repeated on a different machine.
 2. ~~Documented literature search~~ Done 2026-11-14 (`reports/novelty/systematic_search/`). It found 17 new relevant studies and lowered the novelty rating to 3.5/10 (see the novelty assessment, revision 3).
-3. Read in full the closest studies the search found, and position the work against them before writing the introduction:
-   - PanDTP-12 (10.3389/fbinf.2026.1882238)
-   - TraCSED (10.1038/s41540-024-00485-8)
-   - the barcode phenotype-dynamics framework (10.1038/s41467-025-59479-7)
+3. ~~Read the closest new studies~~ Done for the 4 open-access ones (positioning in the novelty assessment, §10.1, and the manuscript discussion). Still to read:
    - the untreated-control preprint (10.21203/rs.3.rs-11337829/v1)
-   - the 2026 reviews (Shi et al.; Mfonfu et al.)
+   - Mfonfu et al. 2026 (only the abstract is available; Shi et al. 2026 has now been read in full)
 4. Check whether the gastro-oesophageal organoid data (10.1101/2025.07.29.667467) are public. That preprint independently reports NF-κB staying down after chemotherapy, matching the PDX E3 result.
 5. Optionally re-analyse the gDNA barcode counts (figshare) for GSE253739 and GSE279162, which give replicate-level clone abundance, to strengthen the selection analyses.
 

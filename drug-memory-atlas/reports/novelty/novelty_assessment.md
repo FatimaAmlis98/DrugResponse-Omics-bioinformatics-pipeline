@@ -121,3 +121,21 @@ A documented Europe PMC search (5 title/abstract queries, 2015–2026; 199 uniqu
 - Not as a new method or an atlas.
 - Cite L24–L31 explicitly in the introduction.
 - Check whether the L30 organoid data are public; it could add an independent post-chemotherapy dataset.
+
+### 10.1 Positioning after reading the closest studies (full text, relevant sections)
+
+The four closest open-access studies were read (Europe PMC / PMC full text, 2026-11-14). **None includes a drug-free interval:**
+
+- **PanDTP-12** (L24): 5 bulk GEO datasets (GSE153183, GSE189764, GSE214537, GSE246690; validated on GSE255958). It compares on-drug persisters with controls, with n = 2–3 per group. **It shares no datasets with this project.**
+- **TraCSED** (L26): T-47D cells under continuous giredestrant or palbociclib. It links gene programs to the fitness of barcoded clones **during** treatment.
+- **Barcode phenotype-dynamics framework** (L27, Nature Communications 2025): rounds of 5-FU in SW620 and HCT116 cells. It infers pre-existing resistance vs phenotypic switching. The authors report that the framework **usually failed to recover the reversion switching probability** (resistant → sensitive), because reverting cells are lost in later treatment rounds.
+- **scStateDynamics** (L28): infers cell-state dynamics from scRNA-seq snapshots, accounting for different proliferation rates. It does not estimate persistence after drug removal.
+
+**Consequence for the claim.** These methods infer selection and switching **under drug**. The reverse direction, what happens when the drug is removed, is either not addressed or explicitly unidentifiable in their designs. This project measures it **directly**, in the few public designs that contain a drug-free arm. That is the most specific defensible statement of the contribution. The shift-share decomposition remains a descriptive identity and is not claimed as a method advance over L26–L28.
+
+**Shi et al. 2026 (Ref. 1), full text read.**
+- It is a conceptual review. Its comparison table (Table 2) classifies studies qualitatively, and it does not cite the Schaff (GSE253739, GSE279162) or Oliveira 2025 data analysed here.
+- It explicitly recommends untreated cells carried through the same culture schedule, and a time-matched untreated control, to exclude drift caused by prolonged culture.
+- This project's audit finds that **no analysed public dataset has such a control**. That turns the review's design recommendation into a measured gap in the public record.
+
+Mfonfu et al. 2026 (Ref. 3) remains at abstract level (accelerated article preview).
