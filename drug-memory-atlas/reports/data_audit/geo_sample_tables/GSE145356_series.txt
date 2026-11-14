@@ -1,0 +1,9 @@
+title: Colorectal cancer cells possess an equipotent capacity to enter a reversible diapause-like state to survive chemotherapy
+summary: Cancer cells enter a reversible drug tolerant persister (DTP) state to evade death from chemotherapies and targeted agents. It is increasingly appreciated that DTPs are an important driver of therapy failure and tumor relapse. We combined cellular barcoding and mathematical modeling in patient-derived colorectal cancer models to identify and characterize DTPs in response to chemotherapy. Barcode analysis revealed no loss in clonal complexity of tumors that entered the DTP state and recurred following treatment cessation. Our data fits a mathematical model where all cancer cells, and not a small subpopulation, possess an equipotent capacity to become DTPs. Mechanistically, we determined that DTPs display remarkable transcriptional and functional similarities to diapause, a reversible state of suspended embryonic development triggered by unfavorable environmental conditions. Our study provides insight into how cancer cells use a developmentally conserved mechanism to drive the DTP state pointing to novel therapeutic opportunities to target DTPs.
+overall_design: mRNA profiles of POP66 PDXs treated with Vehicle (DMSO, Saline) or CPT-11 (DTP-state, regrowth, and resistant)
+pubmed_id: 33417860
+type: Expression profiling by high throughput sequencing
+relation: BioProject: https://www.ncbi.nlm.nih.gov/bioproject/PRJNA606811
+relation: SRA: https://www.ncbi.nlm.nih.gov/sra?term=SRP249585
+supplementary_file: ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE145nnn/GSE145356/suppl/GSE145356_RAW.tar
+supplementary_file: ftp://ftp.ncbi.nlm.nih.gov/geo/series/GSE145nnn/GSE145356/suppl/GSE145356_merged_HTSeq_readCounts_V2.txt.gz
