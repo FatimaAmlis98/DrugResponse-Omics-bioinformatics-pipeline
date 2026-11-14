@@ -49,3 +49,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+# app/data.py is imported as `data`; without this, ruff classifies it as first-party only when an
+# (untracked) data/ directory exists, so import order would differ between local checkouts and CI.
+known-first-party = ["drug_memory_atlas", "data"]
