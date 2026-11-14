@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+site/
+
+# Environment / secrets
+.env
+*.pem
+*.key
+
+# Data: raw, interim, processed and caches are never committed (licences, size, privacy).
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+data/manifests/*
+data/reports/*
+!data/**/.gitkeep
+*.db
+*.sqlite
+
+# Notebooks
+.ipynb_checkpoints/
+!data/reference/*.template.csv
+
+# V8 per-unit table: derived from Sanger figshare data (provider terms); regenerate with
+# scripts/validate_within_lab.py from the checksummed inputs
+validation/results/within_lab_units.csv
