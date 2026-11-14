@@ -13,7 +13,7 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 | Package `drug_memory_atlas` | `src/` | config; provenance ledger (SHA-256 per output); verified downloads with resume; GEO parsing; metadata schema with explicit condition mapping; QC; depth equalisation; DESeq2 wrapper; persistence/reversibility metrics; shift-share lineage decomposition; clone bootstrap; split-baseline concordance; expression-matched GSEA; E0–E5 evidence rules; CLI |
 | Large-archive streaming | `scripts/stream_extract_archive.py` | Extracted 5 GB from a 37 GB Zenodo archive with parallel range requests; whole-archive MD5 verified |
 | Analyses | `scripts/run_*.py` | GSE145356 (bulk, replicated), Oliveira 2025 organoids (3 cohorts), GSE279162 and GSE253739 (melanoma, lineage), pathways, sensitivity analyses |
-| Workflow | `workflows/Snakefile` | Explicit inputs and outputs per stage; dry-run validated with Snakemake 9.1.1 |
+| Workflow | `workflows/Snakefile` | Explicit inputs and outputs per stage; run end to end with Snakemake 9.1.1 (all 49 result tables reproduced) |
 | Figures | `reports/figures/` | 5 figures (PNG and PDF); validated colour palette; legends in `figure_legends.md` |
 | App | `app/` | Streamlit, 7 pages, reads result files only, states when an analysis is unavailable |
 | Manuscript framework | `reports/manuscript/manuscript_draft.md` | Every number cites its source file |
@@ -90,14 +90,17 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 - **Low clone complexity** in organoid Experiment 2 makes the decomposition uninformative there.
 - **Dominant clones:** selection estimates depend on a few dominant clones.
 - **Project-specific evidence scale:** no level implies epigenetic memory or causality.
-- **Literature review:** targeted rather than systematic. Refs 1 and 3 were checked at abstract and table level, not read line by line.
+- **Literature review:** a documented Europe PMC search (199 records, screened by one screener at title/abstract level) replaced the targeted search; full texts of the new studies were not read. Refs 1 and 3 were checked at abstract and table level.
 
 ## 6. Remaining work
 
-1. Execute the Snakemake workflow end to end on a fresh machine (only dry-run validated here).
-2. Run a systematic literature search (documented PubMed and Europe PMC queries) before submission.
-3. Read the closest 2026 reviews (Shi et al.; Mfonfu et al.) in full and position the work against them.
-4. Optionally re-analyse the gDNA barcode counts (figshare) for GSE253739 and GSE279162, which give replicate-level clone abundance, to strengthen the selection analyses.
+1. ~~Run the Snakemake workflow end to end~~ Done 2026-11-14: all 20 jobs completed and all 49 result tables reproduced exactly (`reports/reproducibility_check.md`). Not yet repeated on a different machine.
+2. ~~Documented literature search~~ Done 2026-11-14 (`reports/novelty/systematic_search/`). It found 17 new relevant studies and lowered the novelty rating to 3.5/10 (see the novelty assessment, revision 3).
+3. ~~Read the closest new studies~~ Done for the 4 open-access ones (positioning in the novelty assessment, §10.1, and the manuscript discussion). Still to read:
+   - the untreated-control preprint (10.21203/rs.3.rs-11337829/v1)
+   - Mfonfu et al. 2026 (only the abstract is available; Shi et al. 2026 has now been read in full)
+4. Check whether the gastro-oesophageal organoid data (10.1101/2025.07.29.667467) are public. That preprint independently reports NF-κB staying down after chemotherapy, matching the PDX E3 result.
+5. Optionally re-analyse the gDNA barcode counts (figshare) for GSE253739 and GSE279162, which give replicate-level clone abundance, to strengthen the selection analyses.
 
 ## 7. Clean-environment check
 

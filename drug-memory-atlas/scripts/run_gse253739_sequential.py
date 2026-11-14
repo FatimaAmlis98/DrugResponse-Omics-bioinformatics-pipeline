@@ -225,7 +225,8 @@ def main() -> int:
     # clone-level fate concordance
     fates = fate_table(obs)
     fates.to_csv(OUT / "clone_fates.csv.gz", index=False)
-    conc = fate_concordance(fates, rng)
+    # own seeded stream, so the full run and --concordance-only give identical values
+    conc = fate_concordance(fates, np.random.default_rng(PARAMS["seed"]))
 
     (OUT / "run_parameters.json").write_text(json.dumps({"parameters": PARAMS, "n_genes": len(genes)}, indent=2))
     for p in OUT.iterdir():
