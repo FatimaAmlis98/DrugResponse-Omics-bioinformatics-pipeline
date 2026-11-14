@@ -90,14 +90,20 @@ This report follows the Phase 9 checklist of the master prompt. **It does not cl
 - **Low clone complexity** in organoid Experiment 2 makes the decomposition uninformative there.
 - **Dominant clones:** selection estimates depend on a few dominant clones.
 - **Project-specific evidence scale:** no level implies epigenetic memory or causality.
-- **Literature review:** targeted rather than systematic. Refs 1 and 3 were checked at abstract and table level, not read line by line.
+- **Literature review:** a documented Europe PMC search (199 records, screened by one screener at title/abstract level) replaced the targeted search; full texts of the new studies were not read. Refs 1 and 3 were checked at abstract and table level.
 
 ## 6. Remaining work
 
 1. Execute the Snakemake workflow end to end on a fresh machine (only dry-run validated here).
-2. Run a systematic literature search (documented PubMed and Europe PMC queries) before submission.
-3. Read the closest 2026 reviews (Shi et al.; Mfonfu et al.) in full and position the work against them.
-4. Optionally re-analyse the gDNA barcode counts (figshare) for GSE253739 and GSE279162, which give replicate-level clone abundance, to strengthen the selection analyses.
+2. ~~Documented literature search~~ Done 2026-11-14 (`reports/novelty/systematic_search/`). It found 17 new relevant studies and lowered the novelty rating to 3.5/10 (see the novelty assessment, revision 3).
+3. Read in full the closest studies the search found, and position the work against them before writing the introduction:
+   - PanDTP-12 (10.3389/fbinf.2026.1882238)
+   - TraCSED (10.1038/s41540-024-00485-8)
+   - the barcode phenotype-dynamics framework (10.1038/s41467-025-59479-7)
+   - the untreated-control preprint (10.21203/rs.3.rs-11337829/v1)
+   - the 2026 reviews (Shi et al.; Mfonfu et al.)
+4. Check whether the gastro-oesophageal organoid data (10.1101/2025.07.29.667467) are public. That preprint independently reports NF-κB staying down after chemotherapy, matching the PDX E3 result.
+5. Optionally re-analyse the gDNA barcode counts (figshare) for GSE253739 and GSE279162, which give replicate-level clone abundance, to strengthen the selection analyses.
 
 ## 7. Clean-environment check
 
