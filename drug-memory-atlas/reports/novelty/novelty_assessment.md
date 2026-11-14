@@ -1,6 +1,6 @@
 # Novelty Assessment: Drug Memory Atlas
 
-**Status:** Phase 1 (revision 2: references verified through Crossref, key papers read in full text)
+**Status:** Phase 1 (revision 3, 2026-11-14: adds a documented Europe PMC search; see §10 and `systematic_search/`)
 **Date:** 2026-11-03
 **Companion file:** `literature_matrix.csv` (23 entries, each with a `verification_status`)
 
@@ -85,7 +85,7 @@ It is not new biology, not a new barcoding method, and not a pan-cancer "drug me
 - Whether Oliveira's processed objects support replicate-level analysis (likely n = 1 per stage).
 - Whether a reviewer would regard three studies with different drugs as enough for a cross-study claim. This is likely only enough for a descriptive comparison.
 
-## 8. Novelty rating: **4 / 10**
+## 8. Novelty rating: **3.5 / 10** (revised from 4; see §10)
 
 The concept is published (Ref. 1). The single most relevant analysis has been done within one dataset (Oliveira 2025). What remains is narrow but real: a uniform, uncertainty-aware, evidence-graded re-analysis across independent designs, plus a quantified audit of what public data can and cannot support. Refs 1 and 3 were checked and do not provide such a framework, which supports the narrow gap. It would rise slightly if more replicated withdrawal datasets are found.
 
@@ -95,3 +95,29 @@ The concept is published (Ref. 1). The single most relevant analysis has been do
 - **Build on Ref. 1** explicitly: implement its three dimensions as quantitative, pre-specified rules. Cite it as the conceptual source, not as something we improve on.
 - Present the re-analysis of Oliveira 2025 as an independent re-analysis and extension.
 - **Follow the analysis plan** in `../data_audit/dataset_feasibility_report.md` §4.
+
+
+## 10. Revision 3: documented literature search (2026-11-14)
+
+A documented Europe PMC search (5 title/abstract queries, 2015–2026; 199 unique records, all screened; `systematic_search/README.md`) found **17 relevant studies not previously considered**. The 8 closest are now L24–L31 in `literature_matrix.csv`.
+
+**What changed.**
+- **Cross-study integration of public DTP data is not new.**
+  - PanDTP-12 (L24, 2026) integrates 5 GEO persister datasets.
+  - An NSCLC spheroid study (L25, 2026) defines a pan-cancer "persistence signature".
+  - Both describe the **on-drug** state; neither estimates what remains after a documented drug-free interval.
+- **Separating clonal selection from state change is not new.** TraCSED (L26), a barcode phenotype-dynamics framework (L27, Nature Communications 2025), scStateDynamics (L28) and longitudinal ClonTracer work (L31) all address it. The shift-share decomposition is used here as a simple identity applied uniformly, **not claimed as a method contribution**.
+- **Independent support for two caveats.** An untreated-control re-analysis (L29) supports our time-matched-control caveat and the general-fitness reading of clone fates.
+- **Convergent independent evidence.** Post-chemotherapy gastro-oesophageal organoids (L30, preprint) retain an NF-κB-down imprint, which matches the PDX E3 finding.
+
+**Rating 3.5/10.** The defensible contribution narrows to:
+1. **Post-withdrawal persistence quantified with uncertainty.** A replicate-aware estimate of how much of a treatment state remains after a documented drug-free interval, with evidence grading, across the few public designs that allow it.
+2. **A quantified audit** of how rarely public data support this question.
+3. **Two methodological cautions with tests:**
+   - global expression shifts create apparent cross-study pathway persistence (D15–D16);
+   - a shared baseline inflates clone-fate concordance (D17).
+
+**Recommendation: proceed, framed as an evidence and methods-caution study.**
+- Not as a new method or an atlas.
+- Cite L24–L31 explicitly in the introduction.
+- Check whether the L30 organoid data are public; it could add an independent post-chemotherapy dataset.
