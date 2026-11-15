@@ -1,0 +1,119 @@
+# DrugResponse-Omics workflow.
+#
+# Run from the repository root:
+#   snakemake -s workflows/Snakefile --cores 4 --configfile config/project.yaml
+#
+# Each rule calls one CLI stage; outputs are the stage's key result files so Snakemake
+# re-runs only what changed. The large download needs explicit approval:
+#   snakemake ... --config allow_large=True
+# All paths come from config/project.yaml; drugs and datasets from the files it names.
+
+import shlex
+import sys
+
+CFG = "config/project.yaml"
+# Use the interpreter running Snakemake, so the CLI works without an activated venv.
+CLI = f"{shlex.quote(sys.executable)} -m drugresponse_omics.cli --config {CFG}"
+T = config["paths"]["tables"]
+P = config["paths"]["processed"]
+R = config["paths"]["reports"]
+LARGE = "--allow-large" if config.get("allow_large", False) else ""
+
+
+rule all:
+    input:
+        f"{R}/pipeline_summary.md",
+
+
+rule acquire:
+    output:
+        config["paths"]["manifest"],
+    shell:
+        f"{CLI} acquire {LARGE}"
+
+
+rule audit:
+    input:
+        config["paths"]["manifest"],
+    output:
+        f"{T}/drug_coverage.csv",
+        f"{T}/cell_line_overlap.csv",
+        f"{T}/dataset_summary.csv",
+    shell:
+        f"{CLI} audit"
+
+
+rule preprocess:
+    input:
+        f"{T}/drug_coverage.csv",
+    output:
+        f"{P}/expression_breast_log2tpm.csv.gz",
+        f"{P}/response_gdsc2.csv",
+        f"{P}/response_ctrp.csv",
+        f"{T}/preprocessing_summary.csv",
+    shell:
+        f"{CLI} preprocess"
+
+
+rule discover:
+    input:
+        f"{P}/expression_breast_log2tpm.csv.gz",
+        f"{P}/response_gdsc2.csv",
+    output:
+        f"{T}/biomarker_summary.csv",
+        f"{T}/locked_signatures.csv",
+        f"{T}/signature_lock.json",
+    shell:
+        f"{CLI} discover"
+
+
+rule pathways:
+    input:
+        f"{T}/biomarker_summary.csv",
+    output:
+        f"{T}/pathway_summary.csv",
+        f"{T}/pathway_single_sample_associations.csv",
+    shell:
+        f"{CLI} pathways"
+
+
+rule validate:
+    input:
+        f"{T}/locked_signatures.csv",
+        f"{T}/pathway_single_sample_associations.csv",
+        f"{P}/response_ctrp.csv",
+    output:
+        f"{T}/ctrp_validation.csv",
+        f"{T}/signature_replication.csv",
+    shell:
+        f"{CLI} validate"
+
+
+rule robustness:
+    input:
+        f"{T}/ctrp_validation.csv",
+    output:
+        f"{T}/h1_gene_vs_pathway_test.csv",
+        f"{T}/robustness_summary.csv",
+    shell:
+        f"{CLI} robustness"
+
+
+rule clinical:
+    input:
+        f"{T}/signature_lock.json",
+    output:
+        f"{T}/clinical_validation.csv",
+    shell:
+        f"{CLI} clinical"
+
+
+rule report:
+    input:
+        f"{T}/h1_gene_vs_pathway_test.csv",
+        f"{T}/clinical_validation.csv",
+        f"{T}/pathway_summary.csv",
+    output:
+        f"{R}/pipeline_summary.md",
+    shell:
+        f"{CLI} report"

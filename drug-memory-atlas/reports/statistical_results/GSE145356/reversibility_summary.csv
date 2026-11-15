@@ -1,4 +1,0 @@
-metric,estimate,ci_low,ci_high,n_genes,scale
-projection,0.13863626342178464,0.008068371753008037,0.28723400631750423,3889,"log2 CPM, group-mean differences"
-residual_fraction,0.30999950154692585,0.2983294727850154,0.4806282802020569,3889,"log2 CPM, group-mean differences"
-cosine,0.44721447205552595,0.0210013710834778,0.6102219249862187,3889,"log2 CPM, group-mean differences"

@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.11 is the environment the reported results were produced with; 3.12 is also supported.
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install locked environment
+        run: uv sync --locked --python ${{ matrix.python-version }} --extra dev --extra workflow
+      - name: Lint (ruff)
+        run: uv run ruff check .
+      - name: Unit and synthetic end-to-end tests
+        # Tests use SYNTHETIC data only; no restricted datasets are downloaded in CI.
+        run: uv run pytest -v
+      - name: Dependency consistency
+        run: uv pip check
