@@ -1,6 +1,6 @@
 # DrugResponse-Omics pipeline summary
 
-Generated 2026-11-03 16:09 UTC by drugresponse-omics 0.1.0.dev0. All values are read from `results/tables/` at generation time.
+Generated 2026-11-30 12:32 UTC by drugresponse-omics 0.1.0.dev0. All values are read from `results/tables/` at generation time.
 
 ## Data provenance
 
@@ -38,7 +38,7 @@ Generated 2026-11-03 16:09 UTC by drugresponse-omics 0.1.0.dev0. All values are 
 | paclitaxel | 49 | 5000 | 14 | 0.037 | 0.067 | all same-sign genes (only 14 hits < 50) |
 | epirubicin | 49 | 5000 | 0 | 0.108 | 0.544 | all same-sign genes (only 0 hits < 50) |
 
-Signature lock SHA256: `080e5a7eefffa003727c88d2e50575f341ba21f221b290340c419a17c6a5b9de` (2026-11-03T16:05:23Z).
+Signature lock SHA256: `080e5a7eefffa003727c88d2e50575f341ba21f221b290340c419a17c6a5b9de` (2026-11-03T15:12:08Z).
 
 ## Pathways (Hallmark prerank; sets FDR<0.25 / FDR<0.05)
 
