@@ -132,7 +132,12 @@ def run_preprocess(cfg: ProjectConfig) -> dict[str, Any]:
     cresp = pd.concat(c_all, ignore_index=True)
     gresp.to_csv(proc / "response_gdsc2.csv", index=False)
     cresp.to_csv(proc / "response_ctrp.csv", index=False)
-    pd.concat(rqc, ignore_index=True).to_csv(tables / "response_qc.csv", index=False)
+    rqc_df = pd.concat(rqc, ignore_index=True)
+    # GDSC terms do not clearly allow redistributing per-line response values, so the
+    # committed table keeps only the robust z-scores and outlier flags for GDSC2 rows.
+    # The full values stay in data/processed/response_gdsc2.csv, which is not committed.
+    rqc_df.loc[rqc_df["dataset"] == "GDSC2", "value"] = float("nan")
+    rqc_df.to_csv(tables / "response_qc.csv", index=False)
     pd.DataFrame(conc).to_csv(tables / "metric_concordance.csv", index=False)
 
     # ---- GEO probe map only (no GEO expression read before signature lock)

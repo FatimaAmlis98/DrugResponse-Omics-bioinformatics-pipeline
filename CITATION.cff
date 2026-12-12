@@ -6,7 +6,8 @@ version: 0.1.0.dev0
 date-released: 2026-11-03
 license: MIT
 authors:
-  - name: "FatimaAmlis98"
+  - family-names: "Amlis"
+    given-names: "Fatima"
 repository-code: "https://github.com/FatimaAmlis98/DrugResponse-Omics-bioinformatics-pipeline"
 keywords:
   - pharmacogenomics
