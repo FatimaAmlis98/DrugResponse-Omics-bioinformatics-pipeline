@@ -1,6 +1,7 @@
 """Draw Figure 1 (study design schematic) into results/figures/study_design.{png,pdf}.
 
-All counts are copied from the result tables cited in manuscript/results.md; nothing is computed here.
+All counts are copied from the result tables cited in manuscript/results.md;
+nothing is computed here.
 Run: python scripts/make_study_design_figure.py
 """
 
@@ -59,11 +60,12 @@ def main() -> None:
 
     w, h, gap, y0 = 21, 26, 4.6, 7
     xs = [1 + i * (w + gap) for i in range(len(STAGES))]
-    for x, (title, colour, lines) in zip(xs, STAGES):
+    for x, (title, colour, lines) in zip(xs, STAGES, strict=True):
         ax.add_patch(FancyBboxPatch((x, y0), w, h, boxstyle="round,pad=0.3,rounding_size=1.2",
                                     fc="white", ec=colour, lw=1.8))
         ax.add_patch(FancyBboxPatch((x, y0 + h - 4.2), w, 4.2,
-                                    boxstyle="round,pad=0.3,rounding_size=1.2", fc=colour, ec=colour))
+                                    boxstyle="round,pad=0.3,rounding_size=1.2",
+                                    fc=colour, ec=colour))
         ax.text(x + w / 2, y0 + h - 2.1, title, ha="center", va="center", color="white",
                 fontsize=9.5, fontweight="bold")
         for j, line in enumerate(lines):
@@ -74,8 +76,10 @@ def main() -> None:
 
     # Pre-registration banner across the top
     ax.add_patch(FancyBboxPatch((1, 35.2), xs[-1] + w - 1, 4.4,
-                                boxstyle="round,pad=0.3,rounding_size=1.2", fc="#F2F2F2", ec="#BFBFBF"))
-    ax.text(1 + (xs[-1] + w - 1) / 2, 37.4, "Pre-registered protocol with dated amendment log: every analysis rule "
+                                boxstyle="round,pad=0.3,rounding_size=1.2",
+                                fc="#F2F2F2", ec="#BFBFBF"))
+    ax.text(1 + (xs[-1] + w - 1) / 2, 37.4,
+            "Pre-registered protocol with dated amendment log: every analysis rule "
             "committed before the analysis it governs", ha="center", va="center", fontsize=8.5)
 
     # Primary hypothesis callout under stage 3
