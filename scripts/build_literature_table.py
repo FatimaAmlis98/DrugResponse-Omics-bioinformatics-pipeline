@@ -272,7 +272,7 @@ OVERRIDES = {
             "methods": "Tissue-specific meta-analysis of univariable expression biomarkers across 7 screens; network distance to drug target (pathway co-membership); clinical assessment in 10 datasets",
             "main_findings": "4,338 biomarkers across 8 tissues and 34 drugs; biomarkers closer than random to drug targets in a pathway co-membership network, but functional relationship to the target did NOT predict cross-study reproducibility; ODC1 expression predictive of neoadjuvant paclitaxel response in breast cancer in 2 clinical studies (>200 patients each)",
             "similarity_to_project": "Very high: closest competitor (breast, paclitaxel, cross-study reproducibility, clinical transport). Distinct: tests pathway PROXIMITY of single genes, not reproducibility of pathway-AGGREGATED features against a random-set null",
-            "verification": "abstract read via Europe PMC (2026-11-06); full text blocked by bioRxiv (HTTP 1015) and not read"},
+            "verification": "full text (v1 PDF; 47 pages) read 2026-12-12; still unpublished in a journal per bioRxiv and Europe PMC (checked 2026-12-12)"},
     "L23": {"title": "Benchmarking community drug response prediction models: datasets, models, tools, and metrics for cross-dataset generalization analysis",
             "verification": "title from Zenodo record 10.5281/zenodo.15258883 description; arXiv API rate-limited (HTTP 429) on 2026-11-04 - verify author list"},
     "L26": {"authors": "Nader K; Ianevski F; Ianevski A; Aittokallio T"},
