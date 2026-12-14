@@ -4,12 +4,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](pyproject.toml)
 
-An open, provenance-tracked and pre-registered Python workflow for breast cancer drug-response association analysis. It covers discovery in GDSC2, cross-screen replication in CTRP v2, a gene- versus pathway-level reproducibility test, and fixed-signature transport to neoadjuvant clinical cohorts.
+An open, provenance-tracked and protocol-driven Python workflow for breast cancer drug-response association analysis. It covers discovery in GDSC2, cross-screen replication in CTRP v2, a gene- versus pathway-level reproducibility test, and fixed-signature transport to neoadjuvant clinical cohorts.
 
 > **Status (2026-11-03):** all phases (0–12) complete: analysis, workflow, tests, CI and a manuscript **draft** (`manuscript/`, not submitted). Version 0.1.0.dev0, research software. Results below come from `results/reports/pipeline_summary.md`, which is generated from the result tables.
 
 ## Research question and headline results
-The literature review (`docs/literature_review.md`, 40 records) found that gene-level drug-response biomarkers and their cross-screen replication have already been studied in breast cancer (e.g. Safikhani et al. 2017). This project therefore tests a narrower, pre-registered question: **are pathway-level associations more reproducible across screens than gene-level associations?** It also asks whether cell-line signatures carry over to patients. See `docs/research_gap_assessment.md` and `docs/final_research_protocol.md`.
+The literature review (`docs/literature_review.md`, 40 records) found that gene-level drug-response biomarkers and their cross-screen replication have already been studied in breast cancer (e.g. Safikhani et al. 2017). This project therefore tests a narrower question, fixed in a written protocol: **are pathway-level associations more reproducible across screens than gene-level associations?** It also asks whether cell-line signatures carry over to patients. See `docs/research_gap_assessment.md` and `docs/final_research_protocol.md`.
 
 | Question | Result |
 |---|---|
@@ -27,7 +27,7 @@ acquire ─► audit ─► preprocess ─► discover ─► pathways ─► va
 - **Data:** GDSC2 r8.5, Cell Model Passports RNA-seq (2025-01-17), CTRP v2 raw replicates (Zenodo), GEO GSE25065 / GSE20271 (GPL96), MSigDB 2026.2, Dai et al. 2017 subtypes. See `docs/data_sources.md`. Raw data are **not** redistributed.
 - **Safeguards:**
   - every file registered with SHA256;
-  - rules pre-registered and committed before each analysis (`docs/reproducibility.md`);
+  - analysis rules written in a version-controlled protocol and committed before each analysis (`docs/reproducibility.md`; not externally registered);
   - discovery never reads CTRP or GEO;
   - signatures SHA256-locked and verified before clinical data are read.
 

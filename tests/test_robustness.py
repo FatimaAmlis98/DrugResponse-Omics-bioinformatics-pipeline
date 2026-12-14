@@ -7,6 +7,7 @@ from drugresponse_omics.robustness import (
     discovery_effect,
     effect_agreement,
     h1_bootstrap,
+    h1_matched_universe,
     jaccard,
     permutation_null_stability,
     stability_scores,
@@ -51,3 +52,14 @@ def test_h1_bootstrap_shapes_and_signal():
     assert np.nanmedian(out[:, 0]) > 0.2              # same data: gene effects agree
     np.testing.assert_allclose(out[:, 2], out[:, 1] - out[:, 0])
     assert discovery_effect(X, Y)[0] > 0.5
+
+
+def test_h1_matched_universe_reports_delta_and_ci():
+    X, Y, rng = _data()
+    ids = [f"M{i}" for i in range(45)]
+    Xp = np.column_stack([X[:, 2 * k:2 * k + 2].mean(1) for k in range(20)])
+    res = h1_matched_universe(X, Xp, Y, X, Xp, Y[:, [0]], ids, ids, 60, rng)
+    assert res["n_genes"] == X.shape[1] and res["n_boot"] == 60
+    assert res["delta"] == pytest.approx(res["r_pathway_hallmark"] - res["r_gene"])
+    assert res["delta_ci_low"] <= res["delta_ci_high"]
+    assert 0.0 <= res["boot_frac_delta_gt0"] <= 1.0

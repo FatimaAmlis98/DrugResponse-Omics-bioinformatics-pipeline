@@ -94,6 +94,7 @@ rule robustness:
         f"{T}/ctrp_validation.csv",
     output:
         f"{T}/h1_gene_vs_pathway_test.csv",
+        f"{T}/h1_sensitivity_matched_universe.csv",
         f"{T}/robustness_summary.csv",
     shell:
         f"{CLI} robustness"
