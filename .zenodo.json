@@ -1,6 +1,6 @@
 {
   "title": "DrugResponse-Omics: a reproducible framework for breast cancer drug-response biomarker discovery, cross-screen replication and clinical transportability assessment",
-  "description": "An open, provenance-tracked and pre-registered Python workflow for breast cancer drug-response association analysis: discovery in GDSC2, cross-screen replication in CTRP v2, a gene- versus pathway-level reproducibility test, and fixed-signature transport to neoadjuvant clinical cohorts.",
+  "description": "An open, provenance-tracked and protocol-driven Python workflow for breast cancer drug-response association analysis: discovery in GDSC2, cross-screen replication in CTRP v2, a gene- versus pathway-level reproducibility test, and fixed-signature transport to neoadjuvant clinical cohorts.",
   "upload_type": "software",
   "license": "MIT",
   "creators": [

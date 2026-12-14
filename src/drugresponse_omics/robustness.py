@@ -8,6 +8,13 @@ Inference: (i) 2,000 bootstrap resamples of cell lines (shared lines resampled j
 (ii) a size-matched random-gene-set null for the pathway level. H1 is supported only if
 the bootstrap CI excludes 0 AND observed Δ exceeds the 95th percentile of Δ_null.
 
+Matched-universe sensitivity (added 2026-12-14, after the primary results; not part of the
+protocol's decision rule): the primary gene side uses the 5,000 most variable expressed genes,
+while Hallmark scores are built from all expressed genes. Because high-variance genes may
+replicate better, H1 is repeated with ALL expressed genes on the gene side, i.e. the same
+universe the pathway scores and the random-set null draw from. It uses its own random stream,
+so the primary tables are unchanged.
+
 Stability score (descriptive, defined before use): for a feature, the fraction of
 discovery-line bootstrap resamples in which its effect has the same sign as on the full
 data AND |effect| is at least that resample's median |effect| across features of the same
@@ -89,6 +96,7 @@ def jaccard(a: set, b: set) -> float:
 
 
 # --------------------------------------------------------------------------- H1
+H1_MATCHED_SEED_OFFSET = 1  # separate random stream for the matched-universe sensitivity
 def h1_bootstrap(Xg_d, Xp_d, Yd, Xg_c, Xp_c, yc, disc_ids, ctrp_ids, n_boot, rng):
     """Bootstrap distribution of (r_gene, r_pathway, Δ) resampling the union of lines."""
     union = sorted(set(disc_ids) | set(ctrp_ids))
@@ -109,9 +117,26 @@ def h1_bootstrap(Xg_d, Xp_d, Yd, Xg_c, Xp_c, yc, disc_ids, ctrp_ids, n_boot, rng
     return out
 
 
+def h1_matched_universe(Xg_d, Xp_d, Yd, Xg_c, Xp_c, yc, disc_ids, ctrp_ids, n_boot, rng
+                        ) -> dict[str, float]:
+    """H1 statistics with the gene side built from the same universe as the pathway side.
+
+    Callers pass every expressed gene (no variance filter) as ``Xg_*``. Returns observed
+    r_gene, r_pathway and Δ with percentile bootstrap CIs (same resampling as the primary test).
+    """
+    r_gene = effect_agreement(discovery_effect(Xg_d, Yd), spearman_matrix(Xg_c, yc)[:, 0])
+    r_path = effect_agreement(discovery_effect(Xp_d, Yd), spearman_matrix(Xp_c, yc)[:, 0])
+    boots = h1_bootstrap(Xg_d, Xp_d, Yd, Xg_c, Xp_c, yc, disc_ids, ctrp_ids, n_boot, rng)
+    lo, hi = np.nanpercentile(boots[:, 2], [2.5, 97.5])
+    return {"n_genes": Xg_d.shape[1], "r_gene": r_gene, "r_pathway_hallmark": r_path,
+            "delta": r_path - r_gene, "delta_ci_low": float(lo), "delta_ci_high": float(hi),
+            "boot_frac_delta_gt0": float(np.nanmean(boots[:, 2] > 0)), "n_boot": n_boot}
+
+
 def run_robustness(cfg: ProjectConfig) -> dict[str, Any]:
     proc, tables, figs = cfg.path("processed"), cfg.path("tables"), cfg.path("figures")
     rng = np.random.default_rng(cfg.seed)
+    rng_matched = np.random.default_rng([cfg.seed, H1_MATCHED_SEED_OFFSET])
     expr = pd.read_csv(proc / "expression_breast_log2tpm.csv.gz", index_col=0)
     sym = pd.read_csv(proc / "gene_annotation.csv", index_col=0)["hgnc_symbol"]
     gresp = pd.read_csv(proc / "response_gdsc2.csv", dtype={"model_id": str})
@@ -130,6 +155,7 @@ def run_robustness(cfg: ProjectConfig) -> dict[str, Any]:
     sym_universe = np.array(pct.columns)
 
     rows: list[dict[str, Any]] = []
+    matched_rows: list[dict[str, Any]] = []
     h1_rows, stab_rows, boot_store = [], [], {}
 
     def rec(drug, analysis, level, metric, value, **kw):
@@ -183,6 +209,12 @@ def run_robustness(cfg: ProjectConfig) -> dict[str, Any]:
             "frac_null_r_ge_observed_r_path": float(np.mean(null >= r_path)),
             "n_boot": N_BOOT_H1, "n_null": N_NULL, "H1_supported": supported,
         })
+
+        # ---------- matched-universe sensitivity (all expressed genes; own random stream)
+        matched_rows.append({"drug": drug, **h1_matched_universe(
+            expr.loc[d_ids, expressed].to_numpy(), Xp_d, Yd,
+            expr.loc[c_ids, expressed].to_numpy(), Xp_c, yc, d_ids, c_ids, N_BOOT_H1,
+            rng_matched), "primary_r_gene_top5000": r_gene, "primary_delta": delta})
 
         # ---------- stability (discovery-line bootstrap)
         sg, sg_sign = stability_scores(Xg_d, Yd, N_BOOT_STAB, rng)
@@ -319,6 +351,8 @@ def run_robustness(cfg: ProjectConfig) -> dict[str, Any]:
     summary.to_csv(tables / "robustness_summary.csv", index=False)
     h1 = pd.DataFrame(h1_rows)
     h1.to_csv(tables / "h1_gene_vs_pathway_test.csv", index=False)
+    pd.DataFrame(matched_rows).to_csv(tables / "h1_sensitivity_matched_universe.csv",
+                                      index=False)
     stab = pd.concat(stab_rows, ignore_index=True)
     stab.to_csv(tables / "biomarker_stability.csv", index=False)
     np.savez_compressed(proc / "h1_bootstrap.npz", **{k: v for k, v in boot_store.items()})

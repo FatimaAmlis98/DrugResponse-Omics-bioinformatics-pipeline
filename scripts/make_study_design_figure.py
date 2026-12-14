@@ -74,13 +74,13 @@ def main() -> None:
         ax.add_patch(FancyArrowPatch((x + w + 0.6, y0 + h / 2), (x + w + gap - 0.6, y0 + h / 2),
                                      arrowstyle="-|>", mutation_scale=14, color="#444444", lw=1.4))
 
-    # Pre-registration banner across the top
+    # Protocol banner across the top
     ax.add_patch(FancyBboxPatch((1, 35.2), xs[-1] + w - 1, 4.4,
                                 boxstyle="round,pad=0.3,rounding_size=1.2",
                                 fc="#F2F2F2", ec="#BFBFBF"))
     ax.text(1 + (xs[-1] + w - 1) / 2, 37.4,
-            "Pre-registered protocol with dated amendment log: every analysis rule "
-            "committed before the analysis it governs", ha="center", va="center", fontsize=8.5)
+            "Written analysis protocol with dated amendment log, version-controlled "
+            "in the project repository", ha="center", va="center", fontsize=8.5)
 
     # Primary hypothesis callout under stage 3
     x3 = xs[2]
