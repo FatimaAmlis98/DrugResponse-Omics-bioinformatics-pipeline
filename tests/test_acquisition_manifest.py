@@ -10,6 +10,7 @@ import requests
 from drugresponse_omics.acquisition import (
     AcquisitionError,
     ApprovalRequired,
+    acquire_all,
     download_file,
     log_attempt,
 )
@@ -157,3 +158,34 @@ def test_content_encoding_compares_wire_bytes(tmp_path):
     bad.raw = _Raw(12)
     with pytest.raises(AcquisitionError, match="Incomplete"):
         download_file(FakeSession([bad]), "http://x", tmp_path / "b", max_retries=0)
+
+
+def test_acquire_all_skips_optional_datasets_unless_requested(tmp_path, monkeypatch):
+    """An optional source (e.g. DepMap, which blocks scripted access) must not run, or
+    fail, in a default acquisition; it is fetched only when named explicitly."""
+    from drugresponse_omics.config import ProjectConfig
+
+    calls = []
+
+    def fake_resolve(*args, **kwargs):
+        calls.append("listing")
+        raise RuntimeError("blocked")
+
+    monkeypatch.setattr("drugresponse_omics.acquisition.resolve_depmap_files", fake_resolve)
+    cfg = ProjectConfig(
+        root=tmp_path,
+        project={"paths": {"raw": "raw", "manifest": "manifest.csv", "reports": "reports"},
+                 "acquisition": {"user_agent": "test", "large_file_threshold_mb": 1,
+                                 "timeout_seconds": 1, "max_retries": 0,
+                                 "backoff_seconds": 0}},
+        drugs={},
+        datasets={"datasets": {"depmap": {
+            "optional": True, "release": "x", "listing_url": "https://example.invalid",
+            "files": {"model": {"filename_pattern": "^Model\\.csv$", "dest": "d/Model.csv"}},
+        }}},
+    )
+    assert acquire_all(cfg) == []
+    assert calls == []
+    requested = acquire_all(cfg, datasets=["depmap"])
+    assert [r["status"] for r in requested] == ["failed"]
+    assert calls == ["listing"]

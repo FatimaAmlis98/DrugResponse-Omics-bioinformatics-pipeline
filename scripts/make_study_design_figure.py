@@ -1,4 +1,4 @@
-"""Draw Figure 1 (study design schematic) into results/figures/study_design.{png,pdf}.
+"""Draw the study design schematic into results/figures/study_design.{png,pdf}.
 
 All counts are copied from the result tables in results/tables/;
 nothing is computed here.

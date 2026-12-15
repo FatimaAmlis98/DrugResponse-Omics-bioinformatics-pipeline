@@ -6,7 +6,7 @@
 
 An open, provenance-tracked and protocol-driven Python workflow for breast cancer drug-response association analysis. It covers discovery in GDSC2, cross-screen replication in CTRP v2, a gene- versus pathway-level reproducibility test, and fixed-signature transport to neoadjuvant clinical cohorts.
 
-> **Status (2026-11-03):** all phases (0–12) complete: analysis, workflow, tests, and CI. Version 0.1.0.dev0, research software. Results below come from `results/reports/pipeline_summary.md`, which is generated from the result tables.
+> **Status (2026-11-03):** all analysis phases complete, with workflow, tests and CI. Version 0.1.0.dev0, research software. Results below come from `results/reports/pipeline_summary.md`, which is generated from the result tables.
 
 ## Research question and headline results
 The literature review (`docs/literature_review.md`, 40 records) found that gene-level drug-response biomarkers and their cross-screen replication have already been studied in breast cancer (e.g. Safikhani et al. 2017). This project therefore tests a narrower question, fixed in a written protocol: **are pathway-level associations more reproducible across screens than gene-level associations?** It also asks whether cell-line signatures carry over to patients. See `docs/research_gap_assessment.md` and `docs/final_research_protocol.md`.
@@ -17,6 +17,14 @@ The literature review (`docs/literature_review.md`, 40 records) found that gene-
 | Cross-screen replication (CTRP; 29–30 of 34–36 lines shared) | Locked 50-gene signatures replicate: ρ = 0.64 (paclitaxel), 0.61 (epirubicin → CTRP doxorubicin, within-class). This is assay agreement, not independent validation. |
 | **H1: pathways more reproducible than genes** | **Not supported.** Δ = −0.14 (95 % CI −0.45 to 0.17) and −0.08 (−0.34 to 0.28). Curated Hallmark sets replicated no better than size-matched random gene sets. |
 | Clinical transport (GSE25065, GSE20271) | The paclitaxel signature is associated with pCR (AUROC 0.65 / 0.68), but this is largely explained by ER status (ER-adjusted OR CIs include 1). The epirubicin signature is null. A proliferation score did as well or better. Regimen-level associations only. |
+
+The headline result is a **pre-registered negative**: the curated-pathway advantage the project set out to test did not hold. Reporting it plainly, with confidence intervals and confounder checks, is the point.
+
+## What this project demonstrates
+- **Computational biology:** RNA-seq expression processing and QC; drug-response biomarker discovery in GDSC2; MSigDB Hallmark pathway enrichment (GSEA); cross-screen replication (GDSC2 → CTRP v2); transport of locked signatures to neoadjuvant clinical cohorts (GEO).
+- **Statistics & study design:** a hypothesis fixed in a written protocol *before* each analysis; bootstrap confidence intervals; FDR control; size-matched random-set null for the pathway test; ER-status/subtype confounding checks; honest reporting of a null result.
+- **Reproducible-research engineering:** an end-to-end Snakemake workflow; pinned environments (`uv.lock`, `requirements-lock.txt`); SHA256 provenance on every input and figure; enforced information barriers (discovery never reads validation data; signatures are SHA256-locked and verified before any clinical data are read); 49 tests on synthetic data and CI across Python 3.11 / 3.12.
+- **Scientific communication:** per-phase reports, a 40-record literature review and gap assessment, and publication-quality figures (`results/`).
 
 ## Pipeline
 ```
@@ -58,7 +66,7 @@ config/                  project, drug and dataset configuration
 data/                    raw/processed/external (git-ignored) + manifest.csv
 src/drugresponse_omics/  package (acquisition … clinical_validation, reporting, cli)
 workflows/Snakefile      end-to-end workflow
-tests/                   49 tests on SYNTHETIC data
+tests/                   51 tests on SYNTHETIC data
 docs/  results/  scripts/
 ```
 
