@@ -3,7 +3,7 @@
 **Date:** 2026-11-03. **Status: COMPLETED.** The primary analysis ran as pre-registered. Results are modest: **14 FDR-significant genes for paclitaxel and none for epirubicin.**
 **Command:** `drugresponse-omics discover` (`src/drugresponse_omics/biomarker_discovery.py`).
 
-The analysis rules were committed and pushed **before** any association was computed (commit `dab0620`, "Pre-register subtype source and discovery rules before association analysis").
+The analysis rules were committed and pushed **before** any association was computed (commit `ff66f08`, "Pre-register subtype source and discovery rules before association analysis").
 
 Only discovery data were read: GDSC2 responses, CMP expression and subtype labels. **No CTRP or GEO data were used.**
 

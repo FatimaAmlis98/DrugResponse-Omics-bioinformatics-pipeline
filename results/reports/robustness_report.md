@@ -3,7 +3,7 @@
 **Date:** 2026-11-03. **Status: COMPLETED. Primary hypothesis H1: NOT SUPPORTED for either drug.**
 **Command:** `drugresponse-omics robustness` (`src/drugresponse_omics/robustness.py`).
 
-- **Pre-registration:** computational details were committed before running (`b5dd49b`). The H1 decision rule is unchanged from the original protocol §3.7.
+- **Pre-registration:** computational details were committed before running (`9f6ae2f`). The H1 decision rule is unchanged from the original protocol §3.7.
 - **What had already been seen:** the Phase 6 point estimates (r_gene > r_pathway). The amendment log says so.
 - **Stability-score correction:** the null reference for the stability score was corrected *before* the real-data run, after the synthetic validation required by §3.8 failed (see §3).
 

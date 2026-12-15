@@ -11,7 +11,7 @@
 > No treatment recommendation follows from these results.
 
 ## 1. Safeguards actually applied
-- **Analysis plan fixed first:** details were pre-registered before any GEO expression value was read (commit `a48d5dc`). Phase 2 had read only series-matrix headers (sample characteristics).
+- **Analysis plan fixed first:** details were pre-registered before any GEO expression value was read (commit `b854a0c`). Phase 2 had read only series-matrix headers (sample characteristics).
 - **Lock verified:** the code recomputed the SHA256 of the locked signatures (`080e5a7e…`) and matched it to `signature_lock.json` **before** loading expression. Execution would have stopped otherwise; `tests/test_clinical.py` tests tamper detection.
 - **Nothing fitted on clinical data for prediction.** Signatures, gene weights and the ridge comparator came from cell lines only. Only descriptive logistic models were fitted in the cohorts.
 

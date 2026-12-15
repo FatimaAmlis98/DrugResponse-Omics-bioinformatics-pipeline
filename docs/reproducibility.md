@@ -5,12 +5,12 @@
 - **Data:** releases and URLs in `config/datasets.yaml`; SHA256 for every file in `data/manifest.csv`. Analyses refuse unregistered or modified files.
 - **Randomness:** one project seed (`20261103`, `config/project.yaml`) drives GSEA permutations, bootstraps, random-set nulls, permutation nulls and the ridge CV folds.
 - **Analysis plan:** `docs/final_research_protocol.md`, with a dated amendment log. Each amendment was committed **before** the analysis it governs. Commit order on `main` (each rule commit is an ancestor of its results commit):
-  - `dab0620` discovery rules → Phase 4 results `ddf9aa6`
-  - `98c3462` pathway rules → `d90cb7f`
-  - `d9ba73f` replication metrics → `58ee91d`
-  - `b5dd49b` H1/robustness → `9dc872d`
-  - `a48d5dc` clinical plan → `8e4afae`
-  - These IDs are from the repository history as rewritten on 30 November 2026, which changed commit authorship but not these commits’ changes or timestamps. Earlier copies of this file cited the pre-rewrite IDs: `c0e17d1`→`dab0620`, `1b0e3a5`→`ddf9aa6`, `ad27edb`→`98c3462`, `090c4dc`→`d90cb7f`, `64cfc43`→`d9ba73f`, `c87a4ec`→`58ee91d`, `4cfa811`→`b5dd49b`, `598e7d5`→`a48d5dc`, `9d1d97f`→`8e4afae`, `9f2033d`→`9dc872d`.
+  - `ff66f08` discovery rules → Phase 4 results `87a64ba`
+  - `c8fb8e6` pathway rules → `09f476d`
+  - `f3fe817` replication metrics → `4857cc3`
+  - `9f6ae2f` H1/robustness → `c0574ea`
+  - `b854a0c` clinical plan → `eb92cb3`
+  - These IDs are from the repository history as rewritten on 15 December 2026, which, like the earlier rewrite on 30 November, changed commit IDs but not these commits’ changes or timestamps. Earlier copies of this file cited the original and 30 November IDs: `c0e17d1`→`ff66f08`→`ff66f08`, `1b0e3a5`→`87a64ba`→`87a64ba`, `ad27edb`→`c8fb8e6`→`c8fb8e6`, `090c4dc`→`09f476d`→`09f476d`, `64cfc43`→`f3fe817`→`f3fe817`, `c87a4ec`→`4857cc3`→`4857cc3`, `4cfa811`→`9f6ae2f`→`9f6ae2f`, `9f2033d`→`c0574ea`→`c0574ea`, `598e7d5`→`b854a0c`→`b854a0c`, `9d1d97f`→`eb92cb3`→`eb92cb3`.
 - **Signatures:** locked with SHA256 `080e5a7eefffa003727c88d2e50575f341ba21f221b290340c419a17c6a5b9de` before any replication or clinical analysis.
 
 ## Verified

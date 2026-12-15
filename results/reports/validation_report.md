@@ -3,7 +3,7 @@
 **Date:** 2026-11-03. **Status: COMPLETED.**
 **Command:** `drugresponse-omics validate` (`src/drugresponse_omics/validation.py`).
 
-- The metrics were pre-registered before any CTRP–expression association (commit `d9ba73f`).
+- The metrics were pre-registered before any CTRP–expression association (commit `f3fe817`).
 - The locked signatures (SHA256 `080e5a7e…`) and Phase 4/5 discovery tables were used unchanged.
 
 > **This is cross-screen replication, not independent biological validation.**
