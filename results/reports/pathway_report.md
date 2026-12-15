@@ -3,7 +3,7 @@
 **Date:** 2026-11-03. **Status: COMPLETED.**
 **Command:** `drugresponse-omics pathways` (`src/drugresponse_omics/pathway_analysis.py`).
 
-The rules were committed before any pathway result existed (commit `ad27edb`). Only discovery data were used: 49 GDSC2 breast lines and CMP expression.
+The rules were committed before any pathway result existed (commit `98c3462`). Only discovery data were used: 49 GDSC2 breast lines and CMP expression.
 
 ## 1. Methods actually run
 - **Gene sets:** MSigDB 2026.2.Hs, CC BY 4.0. Hallmark (50 sets) is primary; C2 Reactome (1,867) and C5 GO:BP (6,905) are secondary. KEGG was excluded for licensing reasons. Files are SHA256-registered in `data/manifest.csv`.
