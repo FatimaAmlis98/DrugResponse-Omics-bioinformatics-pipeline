@@ -22,6 +22,8 @@ A complete Snakemake re-run from the audit stage reproduced:
 
 Details: `docs/phase_09_10_workflow_testing_report.md`.
 
+On 2026-12-15 the whole workflow was run again from a fresh clone (`snakemake --forceall`, all ~2 GB of inputs re-downloaded; 10 of 10 steps, 19 min on 4 cores). All 43 result tables matched the committed versions to ≤ 1.4e-8 and the signature SHA256 was unchanged. Only timestamps differed: `--forceall` deletes outputs first, so `signature_lock.json` and `pipeline_summary.md` record the new run time.
+
 ## To reproduce
 ```bash
 git clone https://github.com/FatimaAmlis98/DrugResponse-Omics-bioinformatics-pipeline.git
