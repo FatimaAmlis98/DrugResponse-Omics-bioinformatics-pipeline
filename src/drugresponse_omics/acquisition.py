@@ -244,6 +244,11 @@ def acquire_all(
     for ds_name, ds in cfg.datasets["datasets"].items():
         if datasets and ds_name not in datasets:
             continue
+        if ds.get("optional") and not datasets:
+            # Optional sources are not needed by any stage; fetch them only on request
+            # (--dataset NAME), so their failure cannot block the default workflow.
+            logger.info("Skipping optional dataset %s (request it with --dataset)", ds_name)
+            continue
         files = dict(ds.get("files", {}))
         urls: dict[str, str] = {k: v["url"] for k, v in files.items() if "url" in v}
         pattern_keys = {k: v["filename_pattern"] for k, v in files.items()
