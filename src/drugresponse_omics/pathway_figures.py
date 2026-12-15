@@ -59,6 +59,7 @@ def _comparison(pre: pd.DataFrame, ss: pd.DataFrame, figs) -> None:
     ax = axes[0]
     ax.scatter(a[drugs[0]], a[drugs[1]], s=12, color=PALETTE[0])
     r = a[drugs].corr(method="spearman").iloc[0, 1]
+    n_sets = int(a[drugs].dropna().shape[0])  # sets tested for both drugs (size filter applies)
     for p in a[drugs].abs().sum(axis=1).nlargest(6).index:
         ax.annotate(_short(p), (a.loc[p, drugs[0]], a.loc[p, drugs[1]]), fontsize=5.5,
                     xytext=(2, 2), textcoords="offset points")
@@ -66,7 +67,7 @@ def _comparison(pre: pd.DataFrame, ss: pd.DataFrame, figs) -> None:
     ax.axvline(0, color="k", lw=0.4)
     ax.set_xlabel(f"NES {drugs[0]}")
     ax.set_ylabel(f"NES {drugs[1]}")
-    ax.set_title(f"A. Hallmark NES across drugs\n(Spearman ρ = {r:.2f}, 50 sets)", fontsize=8)
+    ax.set_title(f"A. Hallmark NES across drugs\n(Spearman ρ = {r:.2f}, {n_sets} sets)", fontsize=8)
     # B: primary vs TN-adjusted NES per drug
     ax = axes[1]
     for i, drug in enumerate(drugs):
