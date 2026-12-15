@@ -33,7 +33,7 @@ What is actually new is (a) the **joint, pre-specified quantification** of gene-
 2. **Replication that is not independent.** If most CTRP breast lines are also GDSC2 lines with the same DepMap expression, apparent replication partly measures agreement between response assays, not biology. Mitigations: report overlap; analyse CTRP-only lines separately (likely very few); use the Abbas-Aghababazadeh-style caveat.
 3. **Clinical cohorts are combination regimens.** GSE25065 (T→A) cannot support drug-specific claims. In GSE20271, paclitaxel is the only drug that differs between arms. Doxorubicin is in every arm of both cohorts, so **no clinical cohort here can test a doxorubicin-specific signature.**
 4. **Platform gap.** DepMap RNA-seq vs Affymetrix HG-U133A. Signatures must be scored within each cohort (rank-based), never by merging matrices.
-5. **An existing close competitor** (2022 meta-analysis preprint) may already include CTRP and breast-specific analyses. Its full text must be read before submission.
+5. **An existing close competitor** (2022 meta-analysis preprint) may already include CTRP and breast-specific analyses. Its full text was read on 2026-12-12 (see `docs/literature_review.md`).
 
 ## 4. Go / no-go
 

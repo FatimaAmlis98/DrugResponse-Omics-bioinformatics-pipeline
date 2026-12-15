@@ -1,12 +1,12 @@
 # Literature and software review: Phase 1
 
-**Search date:** 2026-11-03. **Records reviewed:** 38. They are tabulated in
-[`results/tables/literature_comparison.csv`](../results/tables/literature_comparison.csv), with IDs L01–L38.
+**Search date:** 2026-11-03. **Records reviewed:** 38, plus two added later (L39, L40). They are tabulated in
+[`results/tables/literature_comparison.csv`](../results/tables/literature_comparison.csv), with IDs L01–L40.
 
 ## 0. How this review was done, and its limits
 
 - Searches ran through a web-search service. **Publisher, PubMed, bioRxiv and GEO pages could not be opened directly**, because the execution environment's network policy blocks those hosts. Each record therefore comes from search-result abstracts, PubMed/PMC index entries, repository records or package documentation. The `verification` column states which of these was used.
-- **No full text was read.** Methods and numbers quoted below are what the abstracts report. They must be checked against the full papers before they go into the manuscript.
+- **No full text was read.** Methods and numbers quoted below are what the abstracts report. They should be checked against the full papers before being relied on.
 - DOIs are given only when a retrieved record showed them. Five records have no DOI (L04, L08, L12, L31, L33). Titles marked `[descriptive; exact title not retrieved]` are paraphrases and **must not be cited as titles**.
 - Search terms covered every term listed in the project brief: breast cancer drug-sensitivity biomarkers, paclitaxel and doxorubicin resistance transcriptomics, GDSC/CTRP breast pharmacogenomics, cross-dataset reproducibility, clinical transportability, chemotherapy-response prediction, and the named tools (MOMLIN, PDDRNet-MH, DrEval).
 
@@ -84,4 +84,4 @@ This is an *absence of evidence* from a search with limited access, not proof of
 
 ## References
 
-Full metadata for every record is in `results/tables/literature_comparison.csv`. A BibTeX file will be built in Phase 12, and only from records whose metadata has been checked against the publisher or PubMed.
+Full metadata for every record is in `results/tables/literature_comparison.csv`. Bibliographic metadata was checked against Crossref, PubMed and Europe PMC (`scripts/verify_references.py`, `results/tables/reference_verification.csv`).
