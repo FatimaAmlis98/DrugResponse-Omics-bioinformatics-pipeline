@@ -1,6 +1,6 @@
 """Draw Figure 1 (study design schematic) into results/figures/study_design.{png,pdf}.
 
-All counts are copied from the result tables cited in manuscript/results.md;
+All counts are copied from the result tables in results/tables/;
 nothing is computed here.
 Run: python scripts/make_study_design_figure.py
 """

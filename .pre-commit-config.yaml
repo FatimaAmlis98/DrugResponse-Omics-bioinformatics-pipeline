@@ -1,6 +1,6 @@
 # Install once with:  uv run pre-commit install
 # Data, results and generated reports are never rewritten by hooks.
-exclude: '^(data|results|reports|validation|manuscript)/|\.(csv|tsv|json|ipynb|bib)(\.gz)?$'
+exclude: '^(data|results|reports|validation)/|\.(csv|tsv|json|ipynb|bib)(\.gz)?$'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

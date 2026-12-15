@@ -33,7 +33,7 @@ python3.11 -m venv .venv
 - `config/project.yaml`, `config/drugs.yaml`, `config/datasets.yaml`
 - `data/README.md` and the `data/{raw,processed,external}` folders
 - `src/drugresponse_omics/` package skeleton
-- the `tests/`, `workflows/`, `notebooks/`, `results/`, `docs/` and `manuscript/` folders
+- the `tests/`, `workflows/`, `notebooks/`, `results/` and `docs/` folders
 
 ## Deviations and limitations
 1. **Git repository location.** The working directory was already an empty Git repository connected to the user's GitHub repo (`FatimaAmlis98/DrugResponse-Omics-bioinformatics-pipeline`), on branch `great-pascal-tz115c`. The project directory `bioinfo repo/` was created **inside** it, and no nested repository was initialised, because a nested repository would not be pushable. Nothing pre-existing was overwritten: the repository had no commits and no files.

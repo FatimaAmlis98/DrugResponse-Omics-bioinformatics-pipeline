@@ -1,7 +1,7 @@
 """Automated summary report: every number is read from a result table at run time.
 
-`drugresponse-omics report` writes results/reports/pipeline_summary.md. The manuscript
-quotes numbers from this file (or the underlying tables), never from memory.
+`drugresponse-omics report` writes results/reports/pipeline_summary.md. Reported
+numbers are quoted from this file (or the underlying tables), never from memory.
 """
 
 from __future__ import annotations

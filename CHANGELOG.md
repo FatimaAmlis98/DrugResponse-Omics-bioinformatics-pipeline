@@ -17,7 +17,7 @@ All notable changes are recorded here. The format follows Keep a Changelog; vers
 - Phase 8: lock-verified transport of signatures to GSE25065/GSE20271; AUROC/AUPRC, ER-adjusted logistic models, arm interaction, proliferation and ridge comparators; figure and report.
 - Phases 9–10: Snakemake workflow, `report` command (pipeline_summary.md from tables), GitHub Actions CI, Snakemake dry-run test; full re-run reproduced all results.
 - Phase 11: README (results, architecture, limitations, CI badge), CONTRIBUTING, installation, tutorial, methodology, reproducibility and updated data-sources documentation.
-- Phase 12: manuscript draft (abstract, introduction, methods, results, discussion, limitations; assembled main_manuscript.md), references.bib generated from the literature table with verification flags, journal assessment and pre-submission checklist. Not submitted.
+- Phase 12: write-up (kept outside this repository).
 
 ### Fixed
 - Snakefile called the console script (failed without an activated venv); now uses the running interpreter.
