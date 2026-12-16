@@ -18,12 +18,12 @@ The literature review (`docs/literature_review.md`, 40 records) found that gene-
 | **H1: pathways more reproducible than genes** | **Not supported.** Δ = −0.14 (95 % CI −0.45 to 0.17) and −0.08 (−0.34 to 0.28). Curated Hallmark sets replicated no better than size-matched random gene sets. |
 | Clinical transport (GSE25065, GSE20271) | The paclitaxel signature is associated with pCR (AUROC 0.65 / 0.68), but this is largely explained by ER status (ER-adjusted OR CIs include 1). The epirubicin signature is null. A proliferation score did as well or better. Regimen-level associations only. |
 
-The headline result is a **pre-registered negative**: the curated-pathway advantage the project set out to test did not hold. Reporting it plainly, with confidence intervals and confounder checks, is the point.
+The headline result is a **pre-specified negative**: the curated-pathway advantage the project set out to test did not hold. Reporting it plainly, with confidence intervals and confounder checks, is the point.
 
 ## What this project demonstrates
 - **Computational biology:** RNA-seq expression processing and QC; drug-response biomarker discovery in GDSC2; MSigDB Hallmark pathway enrichment (GSEA); cross-screen replication (GDSC2 → CTRP v2); transport of locked signatures to neoadjuvant clinical cohorts (GEO).
 - **Statistics & study design:** a hypothesis fixed in a written protocol *before* each analysis; bootstrap confidence intervals; FDR control; size-matched random-set null for the pathway test; ER-status/subtype confounding checks; honest reporting of a null result.
-- **Reproducible-research engineering:** an end-to-end Snakemake workflow; pinned environments (`uv.lock`, `requirements-lock.txt`); SHA256 provenance on every input and figure; enforced information barriers (discovery never reads validation data; signatures are SHA256-locked and verified before any clinical data are read); 49 tests on synthetic data and CI across Python 3.11 / 3.12.
+- **Reproducible-research engineering:** an end-to-end Snakemake workflow; pinned environments (`uv.lock`, `requirements-lock.txt`); SHA256 provenance on every input and a provenance footer on every figure; enforced information barriers (discovery never reads validation data; signatures are SHA256-locked and verified before any clinical data are read); 51 tests on synthetic data and CI across Python 3.11 / 3.12.
 - **Scientific communication:** per-phase reports, a 40-record literature review and gap assessment, and publication-quality figures (`results/`).
 
 ## Pipeline
@@ -79,7 +79,7 @@ docs/  results/  scripts/
 - **Some code is breast-specific:** subtype annotation and clinical column mappings.
 
 ## Citation and licence
-Code: MIT (`LICENSE`). Data keep their own terms. Cite via `CITATION.cff` (GitHub shows a "Cite this repository" button); tagged releases can be archived on Zenodo with a DOI (`.zenodo.json`). No peer-reviewed article exists yet. Contributions: `CONTRIBUTING.md`.
+Code: MIT (`LICENSE`). Data keep their own terms; `cell_line_subtypes.csv` contains Dai et al. 2017 labels (CC BY-NC 4.0) and Cell Model Passports values (see `docs/data_sources.md`). Cite via `CITATION.cff` (GitHub shows a "Cite this repository" button); tagged releases can be archived on Zenodo with a DOI (`.zenodo.json`). No peer-reviewed article exists yet. Contributions: `CONTRIBUTING.md`.
 
 ## Related projects
 Until 2026-11-15 this repository also held three unrelated projects. Each now has its own repository, with its full commit history:
