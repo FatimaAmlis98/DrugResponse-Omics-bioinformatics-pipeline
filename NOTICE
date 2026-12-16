@@ -1,0 +1,8 @@
+# Third-party data notice
+
+The MIT licence in `LICENSE` covers the original source code and documentation in this
+repository only.
+
+Third-party datasets (GDSC, DepMap/CCLE, CTRP, GEO and gene-set
+collections) are NOT covered and remain subject to their own terms; see
+docs/data_sources.md and data/README.md.

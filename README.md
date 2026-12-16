@@ -32,7 +32,7 @@ acquire ─► audit ─► preprocess ─► discover ─► pathways ─► va
 (manifest,  (feasibility) (QC, CTRP AUC) (lock)              (CTRP)      (H1)      (lock verified)
  SHA256)
 ```
-- **Data:** GDSC2 r8.5, Cell Model Passports RNA-seq (2025-01-17), CTRP v2 raw replicates (Zenodo), GEO GSE25065 / GSE20271 (GPL96), MSigDB 2026.2, Dai et al. 2017 subtypes. See `docs/data_sources.md`. Raw data are **not** redistributed.
+- **Data:** GDSC2 r8.5, Cell Model Passports RNA-seq (2025-01-17), CTRP v2 raw replicates (Zenodo), GEO GSE25065 / GSE20271 (GPL96), MSigDB 2026.2, Dai et al. 2017 subtypes. See `docs/data_sources.md`. Raw data are **not** redistributed; see [`NOTICE`](NOTICE) for the terms that apply to them.
 - **Safeguards:**
   - every file registered with SHA256;
   - analysis rules written in a version-controlled protocol and committed before each analysis (`docs/reproducibility.md`; not externally registered);
